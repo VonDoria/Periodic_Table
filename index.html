@@ -203,7 +203,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      /* font-size: 19cqw; */
       font-size: clamp(10px, 1vw, 13px);
       font-weight: 700;
       color: #111;
@@ -401,13 +400,13 @@
     }
 
     /* ==========================================================================
-       6. MODAL DE DETALHES DO ELEMENTO (CARTÃO)
+       6. MODAL DE DETALHES DO ELEMENTO (CARTÃO REDESENHADO)
        ========================================================================== */
     #scrim {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 15, 0.82);
-      backdrop-filter: blur(6px);
+      background: rgba(5, 8, 15, 0.85);
+      backdrop-filter: blur(8px);
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.4s;
@@ -420,29 +419,24 @@
       z-index: 60;
       display: none;
       overflow: hidden;
-      color: #1b2231;
+      color: var(--text-main);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       transition: left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
                   top 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
                   width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
                   height 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
                   border-radius 0.45s,
                   background 0.45s;
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
     }
 
     #ci {
       display: grid;
-      grid-template-columns: 265px 1fr;
-      gap: 22px;
-      padding: 22px;
+      grid-template-columns: 295px 1fr;
       height: 100%;
-      overflow-y: auto;
+      overflow: hidden;
       opacity: 0;
       transition: opacity 0.25s;
-    }
-
-    #ci::-webkit-scrollbar {
-      display: none;
     }
 
     #card.full #ci { opacity: 1; }
@@ -450,127 +444,397 @@
 
     #nav {
       position: absolute;
-      top: 12px;
-      right: 14px;
+      top: 14px;
+      right: 16px;
       display: flex;
-      gap: 8px;
-      z-index: 5;
+      gap: 6px;
+      z-index: 10;
     }
 
     #nav button {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 0;
-      background: rgba(27, 34, 49, 0.14);
-      color: #1b2231;
-      font-size: 19px;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 22, 36, 0.85);
+      color: var(--text-main);
+      font-size: 18px;
       font-weight: 600;
       cursor: pointer;
-      transition: 0.2s;
+      transition: all 0.2s;
       display: flex;
       align-items: center;
       justify-content: center;
+      backdrop-filter: blur(6px);
     }
     #nav button:hover {
-      background: rgba(27, 34, 49, 0.28);
-      transform: scale(1.08);
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
     }
 
-    .lf {
-      text-align: center;
-      position: relative;
+    /* Coluna Esquerda: Identidade e Modelo Atômico */
+    .card-left {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(11, 15, 23, 0.6) 100%);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 18px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      overflow-y: auto;
     }
-    .lz { font-size: 32px; font-weight: 800; line-height: 1.1; }
-    .ab {
-      position: relative;
-      height: 235px;
-      background: #fff;
-      border-radius: 20px;
-      margin: 8px 0;
-      overflow: hidden;
-      box-shadow: inset 0 0 28px #c5cbd6;
-    }
-    .pr {
-      position: absolute;
-      top: 8px;
-      right: 10px;
-      font-size: 10.5px;
-      font-weight: 600;
-      text-align: right;
-      line-height: 1.35;
-      color: #394258;
-      z-index: 2;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 3px 6px;
-      border-radius: 6px;
-    }
-    .dm {
-      font-size: 12px;
-      font-weight: 600;
+    .card-left::-webkit-scrollbar { display: none; }
+
+    .el-hero {
       display: flex;
       align-items: center;
-      gap: 6px;
-      color: #394258;
-    }
-    .dm hr {
-      flex: 1;
-      border: 0;
-      border-top: 2px solid #394258;
-    }
-    .sy { font-size: 76px; font-weight: 800; line-height: 1; margin-top: 4px; }
-    .nm { font-size: 23px; font-weight: 700; margin-bottom: 4px; }
-    .pc { 
-      display: flex; 
-      flex-direction: column; 
-      align-items: start; 
-      font-size: 12.5px; 
-      font-weight: 500; 
-      color: #394258; 
+      gap: 14px;
     }
 
-    .rg h3 {
-      font-size: 20px;
-      margin: 2px 110px 12px 0;
-      color: #141a26;
+    .el-badge {
+      width: 74px;
+      height: 78px;
+      border-radius: 14px;
+      color: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
-    .pg {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .el-badge span {
+      position: absolute;
+      top: 5px;
+      left: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
     }
-    .pg div {
-      background: rgba(255, 255, 255, 0.62);
+    .el-badge strong {
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1;
+      margin-top: 6px;
+    }
+    .el-badge small {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    .el-title-wrap h3 {
+      font-size: 21px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.15;
+    }
+    .el-cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      color: #dce4f5;
+    }
+    .el-cat-pill i {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Caixa do Átomo Animado */
+    .ab {
+      position: relative;
+      height: 210px;
+      background: radial-gradient(circle at center, #ffffff 0%, #e4e9f2 100%);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(15, 23, 42, 0.28), 0 6px 18px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .ab-legend {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      right: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #2c3548;
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(4px);
+      padding: 4px 9px;
+      border-radius: 8px;
+      z-index: 2;
+    }
+    .ab-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    /* Barras rápidas de Camadas Eletrônicas abaixo do átomo */
+    .mini-shells {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
-      padding: 8px 12px;
+      padding: 8px 10px;
     }
-    .pg .w { grid-column: span 2; }
-    .pg small {
+    .mini-shells-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .shell-pills {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+    .shell-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 7px;
+      padding: 4px 2px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .shell-pill.active {
+      background: rgba(91, 140, 255, 0.16);
+      border-color: rgba(91, 140, 255, 0.45);
+    }
+    .shell-pill:hover {
+      transform: translateY(-2px);
+      border-color: #fff;
+    }
+    .shell-pill small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .shell-pill.active small { color: #8ab4ff; }
+    .shell-pill b {
+      display: block;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    /* Coluna Direita: Abas e Dados Detalhados */
+    .card-right {
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px;
+      overflow: hidden;
+    }
+
+    .card-tabs {
+      display: flex;
+      gap: 6px;
+      padding-right: 112px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding-bottom: 10px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(91, 140, 255, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+    .tab-panel.active {
+      display: block;
+      animation: fadePanel 0.22s ease;
+    }
+    .tab-panel::-webkit-scrollbar { width: 5px; }
+    .tab-panel::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+    }
+
+    @keyframes fadePanel {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Grade de Propriedades */
+    .prop-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .prop-box {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .prop-box.wide { grid-column: span 2; }
+    .prop-box small {
       display: block;
       font-size: 10px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      color: #4a5570;
-      margin-bottom: 2px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
     }
-    .pg b { font-size: 14.5px; color: #111827; }
-    .dot {
-      display: inline-block;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: -1px;
+    .prop-box b {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .prop-box .sub-val {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Diagrama de Níveis de Energia (Camadas Eletrônicas) */
+    .energy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+    .energy-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 78px;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 7px 10px;
+      border-radius: 10px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .energy-row:hover {
+      background: rgba(91, 140, 255, 0.12);
+      border-color: rgba(91, 140, 255, 0.4);
+    }
+    .energy-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .energy-label span {
+      display: block;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .energy-bar-bg {
+      height: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .energy-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #4f7cff, #38d060);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .energy-cap {
+      text-align: right;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: #fff;
+    }
+    .energy-cap span {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .subshell-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .subshell-tag {
+      background: rgba(91, 140, 255, 0.15);
+      border: 1px solid rgba(91, 140, 255, 0.35);
+      color: #cfe0ff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .exception-note {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fcd34d;
+      font-size: 11.5px;
+      line-height: 1.4;
     }
 
     /* ==========================================================================
-       7. ANIMAÇÃO DO MODELO ATÔMICO (PRESERVADA INTEGRALMENTE)
+       7. ANIMAÇÃO DO MODELO ATÔMICO (PRESERVADA INTEGRALMENTE + DESTAQUE DE CAMADA)
        ========================================================================== */
     .at { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
-    .rn { position: absolute; border: 1px solid #9aa4bb88; border-radius: 50%; animation: sp var(--d) linear infinite; }
+    .rn {
+      position: absolute;
+      border: 1px solid #9aa4bb88;
+      border-radius: 50%;
+      animation: sp var(--d) linear infinite;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .rn.highlight {
+      border: 2px solid #4f7cff;
+      box-shadow: 0 0 12px rgba(79, 124, 255, 0.65);
+    }
     .el { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #ffd23f; border: 1.5px solid #6a5a10; box-shadow: 0 0 6px #ffd23faa; }
     .pt { position: absolute; width: 9px; height: 9px; margin: -4.5px; border-radius: 50%; animation: jg 1.6s ease-in-out infinite alternate; font-size: 8px; line-height: 9px; text-align: center; color: #0d3b0d; font-weight: 700; }
     .p { background: #5fc94a; border: 1px solid #2c7a1f; }
@@ -583,7 +847,6 @@
        8. MODO HORIZONTAL FORÇADO NO CELULAR (RETRATO) E ACESSIBILIDADE
        ========================================================================== */
     @media (max-width: 768px) and (orientation: portrait) {
-      /* Rotaciona o corpo inteiro em 90 graus para forçar exibição na horizontal */
       body {
         position: fixed;
         top: 0;
@@ -600,13 +863,8 @@
         padding-bottom: 4px;
       }
 
-      header {
-        padding: 8px 14px;
-      }
-
-      .brand h1 {
-        font-size: 15px;
-      }
+      header { padding: 8px 14px; }
+      .brand h1 { font-size: 15px; }
 
       #menu {
         overflow-x: auto;
@@ -620,9 +878,7 @@
         text-wrap: nowrap;
       }
 
-      .table-wrapper {
-        padding: 8px 10px 16px;
-      }
+      .table-wrapper { padding: 8px 10px 16px; }
 
       #tb {
         width: 100%;
@@ -636,19 +892,14 @@
         font-size: 11px;
       }
 
-      #ci {
-        grid-template-columns: 210px 1fr;
-        gap: 14px;
-        padding: 14px;
-        /* max-height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch; */
-      }
-
-      .ab { height: 170px; }
-      .sy { font-size: 52px; }
-      .nm { font-size: 18px; }
-      .rg h3 { font-size: 17px; margin-right: 100px; }
+      #ci { grid-template-columns: 235px 1fr; }
+      .card-left { padding: 12px; gap: 8px; }
+      .el-badge { width: 58px; height: 62px; }
+      .el-badge strong { font-size: 24px; }
+      .el-title-wrap h3 { font-size: 17px; }
+      .ab { height: 155px; }
+      .card-right { padding: 12px 14px; }
+      .tab-btn { padding: 5px 9px; font-size: 11px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -688,17 +939,6 @@
   <script>
     /* ==========================================================================
        1. BASE DE DADOS EM JSON DOS 118 ELEMENTOS QUÍMICOS
-       Chaves:
-       - z: número atômico
-       - symbol: símbolo químico
-       - name: nome do elemento
-       - mass: massa atômica (u)
-       - electronegativity: eletronegatividade (Pauling)
-       - radius: raio atômico (pm)
-       - density: densidade (g/cm³)
-       - meltingPoint: ponto de fusão (°C)
-       - boilingPoint: ponto de ebulição (°C)
-       - category: código da família (a, e, t, l, c, r, s, n, h, g)
        ========================================================================== */
     const ELEMENTS = [
       { z: 1, symbol: "H", name: "Hidrogênio", mass: 1.008, electronegativity: 2.2, radius: 25, density: 0.0000899, meltingPoint: -259, boilingPoint: -253, category: "n" },
@@ -837,6 +1077,37 @@
       g: 'Gases nobres'
     };
 
+    const GROUP_NAMES = {
+      1: 'Grupo 1 · Família IA (Alcalinos)',
+      2: 'Grupo 2 · Família IIA (Alcalino-terrosos)',
+      3: 'Grupo 3 · Família IIIB',
+      4: 'Grupo 4 · Família IVB',
+      5: 'Grupo 5 · Família VB',
+      6: 'Grupo 6 · Família VIB',
+      7: 'Grupo 7 · Família VIIB',
+      8: 'Grupo 8 · Família VIIIB',
+      9: 'Grupo 9 · Família VIIIB',
+      10: 'Grupo 10 · Família VIIIB',
+      11: 'Grupo 11 · Família IB (Metais de cunhagem)',
+      12: 'Grupo 12 · Família IIB',
+      13: 'Grupo 13 · Família IIIA (Grupo do Boro)',
+      14: 'Grupo 14 · Família IVA (Grupo do Carbono)',
+      15: 'Grupo 15 · Família VA (Pnictogênios)',
+      16: 'Grupo 16 · Família VIA (Calcogênios)',
+      17: 'Grupo 17 · Família VIIA (Halogênios)',
+      18: 'Grupo 18 · Família VIIIA (Gases Nobres)'
+    };
+
+    const SHELL_INFO = [
+      { letter: 'K', n: 1, max: 2, energyDesc: 'Nível fundamental · Mais próximo do núcleo' },
+      { letter: 'L', n: 2, max: 8, energyDesc: 'Subníveis 2s, 2p' },
+      { letter: 'M', n: 3, max: 18, energyDesc: 'Subníveis 3s, 3p, 3d' },
+      { letter: 'N', n: 4, max: 32, energyDesc: 'Subníveis 4s, 4p, 4d, 4f' },
+      { letter: 'O', n: 5, max: 32, energyDesc: 'Subníveis 5s, 5p, 5d, 5f' },
+      { letter: 'P', n: 6, max: 18, energyDesc: 'Subníveis 6s, 6p, 6d' },
+      { letter: 'Q', n: 7, max: 8, energyDesc: 'Subníveis 7s, 7p · Camada mais externa' }
+    ];
+
     const STATES = {
       s: ['Sólido', '#cfd6e4', '#111'],
       l: ['Líquido', '#3b9eff', '#fff'],
@@ -926,6 +1197,25 @@
       return (baseNg ? `[${nobleSymbols[baseNg]}] ` : '') + parts.join(' ');
     }
 
+    function getFullConfigList(z) {
+      return getSubshells(z).map(([n, l, count]) => `${n}${l}${toSuperscript(count)}`);
+    }
+
+    function getOxidationTendency(el, col, valence) {
+      if (el.category === 'g') return '0 (Inerte / Estável)';
+      if (el.z === 1) return '+1, -1';
+      if (el.category === 'a') return '+1';
+      if (el.category === 'e') return '+2';
+      if (el.category === 'l') return '+3 (predominante)';
+      if (el.category === 'c') return '+3, +4, +5, +6';
+      if (col === 13) return '+3, +1';
+      if (col === 14) return '+4, +2, -4';
+      if (col === 15) return '-3, +3, +5';
+      if (col === 16) return '-2, +4, +6';
+      if (col === 17) return el.z === 9 ? '-1' : '-1, +1, +3, +5, +7';
+      return `+${valence}, +2, +3 (variável)`;
+    }
+
     function getGridPosition(z) {
       if (z >= 57 && z <= 71) return [9, z - 54];
       if (z >= 89 && z <= 103) return [10, z - 86];
@@ -966,6 +1256,7 @@
     let searchQuery = '';
     let activeCardZ = null;
     let isCardOpen = false;
+    let activeTab = 'overview';
 
     tb.insertAdjacentHTML('beforeend', `
       <div id="info">
@@ -1207,18 +1498,18 @@
 
       sh.forEach((count, idx) => {
         const R = base + idx * step;
-        html += `<div class="rn" style="width:${2 * R}px;height:${2 * R}px;left:-${R}px;top:-${R}px;--d:${5 + idx * 3.5}s;animation-direction:${idx % 2 ? 'reverse' : 'normal'}">`;
+        html += `<div class="rn" data-shell="${idx}" style="width:${2 * R}px;height:${2 * R}px;left:-${R}px;top:-${R}px;--d:${5 + idx * 3.5}s;animation-direction:${idx % 2 ? 'reverse' : 'normal'}">`;
         for (let k = 0; k < count; k++) {
           html += `<div class="el" style="left:${R - 4.5}px;top:${R - 4.5}px;transform:rotate(${k * 360 / count}deg) translateY(-${R}px)"></div>`;
         }
         html += '</div>';
       });
 
-      container.innerHTML = html + '</div>';
+      container.insertAdjacentHTML('afterbegin', html + '</div>');
     }
 
     /* ==========================================================================
-       7. MODAL DE DETALHES DO ELEMENTO (CARTÃO INTERATIVO)
+       7. MODAL DE DETALHES DO ELEMENTO (CARTÃO COMPLETO)
        ========================================================================== */
     const card = $('#card');
     const cardInner = $('#ci');
@@ -1244,12 +1535,12 @@
       const availW = isPortraitMobile ? window.innerHeight : window.innerWidth;
       const availH = isPortraitMobile ? window.innerWidth : window.innerHeight;
 
-      const margin = mobile ? 12 : 20;
-      const maxW = mobile ? availW - margin * 2 : Math.min(availW - margin * 2, 860);
-      const maxH = mobile ? availH - margin * 2 : Math.min(availH - margin * 2, 545);
+      const margin = mobile ? 10 : 20;
+      const maxW = mobile ? availW - margin * 2 : Math.min(availW - margin * 2, 920);
+      const maxH = mobile ? availH - margin * 2 : Math.min(availH - margin * 2, 575);
 
-      const W = Math.max(280, maxW);
-      const H = Math.max(240, maxH);
+      const W = Math.max(300, maxW);
+      const H = Math.max(250, maxH);
 
       return {
         left: `${(availW - W) / 2}px`,
@@ -1262,61 +1553,175 @@
 
     const applyCardRect = rect => Object.assign(card.style, rect);
 
+    function highlightOrbit(shellIdx, active) {
+      const ring = cardInner.querySelector(`.rn[data-shell="${shellIdx}"]`);
+      if (ring) ring.classList.toggle('highlight', active);
+    }
+
     function buildCardContent(el) {
       const [row, col] = getGridPosition(el.z);
       const sh = getShells(el.z);
-      const neutrons = Math.round(el.mass) - el.z;
+      const neutrons = Math.max(0, Math.round(el.mass) - el.z);
       const isFBlock = el.category === 'l' || el.category === 'c';
       const block = isFBlock ? 'f' : (el.z === 2 || col < 3 ? 's' : col > 12 ? 'p' : 'd');
-
-      const field = (label, val, wide = false) =>
-        `<div${wide ? ' class="w"' : ''}><small>${label}</small><b>${val}</b></div>`;
-
-      const withUnit = (val, key) =>
-        val == null ? '—' : `${formatNum(val, MODES[key])} ${MODES[key].u}`;
+      const periodNum = row > 8 ? (row === 9 ? 6 : 7) : row;
+      const valence = sh[sh.length - 1];
 
       const state25 = STATES[getPhysicalState(el, 25)][0];
+      const stateSim = STATES[getPhysicalState(el, currentTemp)][0];
+
+      const toKelvin = c => c == null ? '—' : `${formatNum(c + 273.15, { d: 2 })} K`;
+      const liquidRange = (el.meltingPoint != null && el.boilingPoint != null)
+        ? `${formatNum(el.boilingPoint - el.meltingPoint, { d: 0 })} °C`
+        : '—';
+
+      const propBox = (label, val, sub = '', wide = false) => `
+        <div class="prop-box${wide ? ' wide' : ''}">
+          <small>${label}</small>
+          <b>${val}</b>
+          ${sub ? `<span class="sub-val">${sub}</span>` : ''}
+        </div>
+      `;
+
+      // Pills das 7 camadas eletrônicas (K a Q)
+      const shellPillsHTML = SHELL_INFO.map((info, idx) => {
+        const count = sh[idx] || 0;
+        const isActive = count > 0;
+        return `
+          <div class="shell-pill ${isActive ? 'active' : ''}" data-shell-idx="${idx}" title="Camada ${info.letter} (n=${info.n}): ${count}/${info.max} elétrons">
+            <small>${info.letter}</small>
+            <b>${count}</b>
+          </div>
+        `;
+      }).join('');
+
+      // Diagrama completo dos níveis de energia ocupados
+      const energyRowsHTML = sh.map((count, idx) => {
+        const info = SHELL_INFO[idx];
+        const pct = Math.min(100, Math.round((count / info.max) * 100));
+        return `
+          <div class="energy-row" data-shell-idx="${idx}">
+            <div class="energy-label">
+              Camada ${info.letter}
+              <span>Nível n = ${info.n}</span>
+            </div>
+            <div>
+              <div class="energy-bar-bg">
+                <div class="energy-bar-fill" style="width:${pct}%"></div>
+              </div>
+              <span style="display:block;font-size:10px;color:var(--text-muted);margin-top:3px;">${info.energyDesc}</span>
+            </div>
+            <div class="energy-cap">
+              ${count} <span>/ ${info.max} e⁻</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const fullSubshellsHTML = getFullConfigList(el.z)
+        .map(tag => `<span class="subshell-tag">${tag}</span>`)
+        .join('');
 
       cardInner.innerHTML = `
-        <div class="lf">
-          <h3 id="card-title">Elemento nº ${el.z} · ${el.name}</h3>
+        <div class="card-left">
+          <div class="el-hero">
+            <div class="el-badge" style="background:var(--cat-${el.category})">
+              <span>${el.z}</span>
+              <strong>${el.symbol}</strong>
+              <small>${formatNum(el.mass, { d: 2 })}</small>
+            </div>
+            <div class="el-title-wrap">
+              <h3 id="card-title">${el.name}</h3>
+              <div class="el-cat-pill">
+                <i style="background:var(--cat-${el.category})"></i>
+                ${CATEGORIES[el.category]}
+              </div>
+            </div>
+          </div>
+
           <div class="ab" id="ab">
-            <div class="pr">${el.z} prótons<br>${neutrons} nêutrons<br>${el.z} elétrons</div>
+            <div class="ab-legend">
+              <span><i class="dot p"></i>${el.z} p⁺</span>
+              <span><i class="dot nt"></i>${neutrons} n⁰</span>
+              <span><i class="dot" style="background:#ffd23f;border:1px solid #6a5a10"></i>${el.z} e⁻</span>
+            </div>
           </div>
-          <div class="dm">
-            <span>◂</span><hr><span>${el.radius != null ? el.radius + ' pm' : 'raio n/d'}</span><hr><span>▸</span>
-          </div>
-          <div class="sy">${el.symbol}</div>
-          <div class="nm">${el.name}</div>
-          <div class="pc">
-            <span><span class="dot p"></span>${el.z} prótons</span>
-            <span><span class="dot nt"></span>${neutrons} nêutrons</span>
-            <span><span class="dot" style="background: #ffd23f; border: 1.5px solid #6a5a10;"></span>${el.z} elétrons</span>
+
+          <div class="mini-shells">
+            <div class="mini-shells-header">
+              <span>Níveis de Energia (Camadas)</span>
+              <span>${sh.length} ativa(s)</span>
+            </div>
+            <div class="shell-pills">${shellPillsHTML}</div>
           </div>
         </div>
 
-        <div class="rg">
-          <div class="pg">
-            ${field('Categoria', `<span class="dot" style="background:var(--cat-${el.category})"></span>${CATEGORIES[el.category]}`, true)}
-            ${field('Grupo', isFBlock ? 'Série f (sem grupo)' : `${col}`)}
-            ${field('Período', row > 8 ? (row === 9 ? 6 : 7) : row)}
-            ${field('Bloco', `Bloco ${block}`)}
-            ${field('Estado (25 °C)', state25)}
-            ${field('Massa atômica', withUnit(el.mass, 'mass'))}
-            ${field('Eletronegatividade', el.electronegativity == null ? '—' : formatNum(el.electronegativity, { d: 2 }))}
-            ${field('Raio atômico', withUnit(el.radius, 'radius'))}
-            ${field('Densidade', withUnit(el.density, 'density'))}
-            ${field('Ponto de fusão', withUnit(el.meltingPoint, 'meltingPoint'))}
-            ${field('Ponto de ebulição', withUnit(el.boilingPoint, 'boilingPoint'))}
-            ${field('Elétrons de valência', `${sh[sh.length - 1]} elétron(s)`)}
-            ${field('Configuração eletrônica', getConfigText(el.z) + (EXCEPTIONS[el.z] ? ' *' : ''), true)}
-            ${field('Distribuição por camada', `${sh.join(' · ')} (${sh.length} camadas)`, true)}
-            ${EXCEPTIONS[el.z] ? '<div class="w"><small>* Exceção à Regra de Madelung</small><b style="font-size:12px;font-weight:500">Por estabilidade energética, a distribuição real difere do diagrama teórico de Pauling.</b></div>' : ''}
+        <div class="card-right">
+          <div class="card-tabs" role="tablist">
+            <button class="tab-btn ${activeTab === 'overview' ? 'active' : ''}" data-tab="overview">Visão Geral</button>
+            <button class="tab-btn ${activeTab === 'energy' ? 'active' : ''}" data-tab="energy">Camadas & Energia</button>
+            <button class="tab-btn ${activeTab === 'physical' ? 'active' : ''}" data-tab="physical">Propriedades Físicas</button>
+          </div>
+
+          <!-- ABA 1: VISÃO GERAL -->
+          <div class="tab-panel ${activeTab === 'overview' ? 'active' : ''}" id="panel-overview">
+            <div class="prop-grid">
+              ${propBox('Classificação Periódica', isFBlock ? `Série dos ${CATEGORIES[el.category]}` : GROUP_NAMES[col], `Período ${periodNum} · Bloco ${block.toUpperCase()}`, true)}
+              ${propBox('Estado Físico (25 °C)', state25, currentTemp !== 25 ? `A ${currentTemp} °C: ${stateSim}` : 'Condições ambientes (CNTP)')}
+              ${propBox('Elétrons de Valência', `${valence} elétron(s)`, `Camada ${SHELL_INFO[sh.length - 1].letter} (n = ${sh.length})`)}
+              ${propBox('Estados de Oxidação', getOxidationTendency(el, col, valence), 'Nox mais comuns / tendência')}
+              ${propBox('Eletronegatividade', el.electronegativity == null ? 'Não definida' : `${formatNum(el.electronegativity, { d: 2 })} Pauling`, el.electronegativity >= 3 ? 'Alta afinidade eletrônica' : el.electronegativity != null && el.electronegativity < 1.2 ? 'Caráter fortemente eletropositivo' : 'Escala de Linus Pauling')}
+              ${propBox('Configuração Eletrônica', getConfigText(el.z) + (EXCEPTIONS[el.z] ? ' *' : ''), `Distribuição: ${sh.join(' - ')}`, true)}
+            </div>
+          </div>
+
+          <!-- ABA 2: CAMADAS & NÍVEIS DE ENERGIA -->
+          <div class="tab-panel ${activeTab === 'energy' ? 'active' : ''}" id="panel-energy">
+            <div class="prop-box wide" style="margin-bottom:10px;">
+              <small>Distribuição Completa por Subníveis Energéticos (Diagrama de Pauling)</small>
+              <div class="subshell-tags">${fullSubshellsHTML}</div>
+            </div>
+
+            <div class="energy-list">${energyRowsHTML}</div>
+
+            ${EXCEPTIONS[el.z] ? `
+              <div class="exception-note">
+                <strong>* Exceção à Regra de Madelung:</strong> Para atingir maior estabilidade energética com subníveis semi-preenchidos ou completos, um elétron migra da camada mais externa para o subnível interno adjacente.
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- ABA 3: PROPRIEDADES FÍSICAS -->
+          <div class="tab-panel ${activeTab === 'physical' ? 'active' : ''}" id="panel-physical">
+            <div class="prop-grid">
+              ${propBox('Massa Atômica', `${formatNum(el.mass, { d: 4 })} u`, `Massa molar: ${formatNum(el.mass, { d: 2 })} g/mol`)}
+              ${propBox('Raio Atômico', el.radius == null ? 'Sem dados' : `${el.radius} pm`, el.radius != null ? `${(el.radius / 100).toFixed(2)} Å (Angstroms)` : 'Elemento sintético / instável')}
+              ${propBox('Ponto de Fusão', el.meltingPoint == null ? 'Sem dados' : `${formatNum(el.meltingPoint, { d: 0 })} °C`, toKelvin(el.meltingPoint))}
+              ${propBox('Ponto de Ebulição', el.boilingPoint == null ? 'Sem dados' : `${formatNum(el.boilingPoint, { d: 0 })} °C`, toKelvin(el.boilingPoint))}
+              ${propBox('Densidade (20 °C)', el.density == null ? 'Sem dados' : `${formatNum(el.density, { sig: true })} g/cm³`, el.density != null ? `${formatNum(el.density * 1000, { sig: true })} kg/m³` : 'Não determinada')}
+              ${propBox('Intervalo Fase Líquida', liquidRange, 'Diferença entre ebulição e fusão')}
+            </div>
           </div>
         </div>
       `;
 
       renderAtomAnimation($('#ab'), el);
+
+      // Eventos das abas
+      cardInner.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          activeTab = btn.dataset.tab;
+          cardInner.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          cardInner.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${activeTab}`));
+        };
+      });
+
+      // Destaque interativo entre as camadas listadas e as órbitas animadas do átomo
+      cardInner.querySelectorAll('[data-shell-idx]').forEach(node => {
+        const idx = Number(node.dataset.shellIdx);
+        node.addEventListener('mouseenter', () => highlightOrbit(idx, true));
+        node.addEventListener('mouseleave', () => highlightOrbit(idx, false));
+      });
     }
 
     function openCard(z) {
@@ -1345,7 +1750,7 @@
       isCardOpen = true;
 
       requestAnimationFrame(() => {
-        applyCardRect({ ...getTargetCardRect(), background: '#d4dae4' });
+        applyCardRect({ ...getTargetCardRect(), background: '#111724' });
         setTimeout(() => { if (isCardOpen) card.classList.add('full'); }, 260);
       });
     }
@@ -1395,8 +1800,18 @@
       if (e.key === 'ArrowRight') navigateCard(1);
     });
 
+    // Suporte a gesto de deslizar (swipe) no cartão para navegar entre elementos
     let touchStartX = 0;
-    card.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+    card.addEventListener('touchstart', e => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    card.addEventListener('touchend', e => {
+      const diffX = e.changedTouches[0].screenX - touchStartX;
+      // if (Math.abs(diffX) > 55) {
+      //   navigateCard(diffX < 0 ? 1 : -1);
+      // }
+    }, { passive: true });
 
     window.addEventListener('resize', () => {
       if (isCardOpen) applyCardRect(getTargetCardRect());
