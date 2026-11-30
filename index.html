@@ -224,15 +224,14 @@
     }
 
     /* ==========================================================================
-       4. PAINEL CENTRAL DE INFORMAÇÕES, BUSCA E CONTROLE DE TEMPERATURA
+       4. PAINEL CENTRAL DE INFORMAÇÕES, BUSCA E CONTROLE DE TEMPERATURA/PRESSÃO
        ========================================================================== */
     #info {
       grid-area: 1 / 3 / 4 / 13;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      gap: 8px;
-      padding: 4px 16px;
+      padding: 0px 16px;
     }
 
     #info h2 {
@@ -251,9 +250,8 @@
     .controls-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 3px;
       flex-wrap: wrap;
-      margin-top: 2px;
     }
 
     .search-box {
@@ -295,7 +293,8 @@
     #temp-control {
       display: none;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
+      flex-wrap: wrap;
       background: var(--bg-panel);
       border: 1px solid var(--border-subtle);
       padding: 6px 12px;
@@ -303,15 +302,26 @@
       font-size: 12.5px;
     }
     #temp-control.visible { display: flex; }
-    #temp-slider {
-      width: 130px;
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #temp-slider, #press-slider {
+      width: 120px;
       accent-color: var(--accent);
       cursor: pointer;
     }
     #temp-val {
       font-variant-numeric: tabular-nums;
       font-weight: 600;
-      min-width: 115px;
+      min-width: 112px;
+      color: #fff;
+    }
+    #press-val {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      min-width: 82px;
       color: #fff;
     }
 
@@ -1237,12 +1247,50 @@
       return [period, col];
     }
 
-    function getPhysicalState(el, tempC) {
+    // Elementos que expandem ao solidificar (dT_m/dP < 0)
+    const ANOMALOUS_MELTING_Z = new Set([14, 31, 32, 51, 83]);
+
+    function getPhysicalState(el, tempC, pressureAtm = 1) {
       if (el.meltingPoint == null) return 'u';
-      if (tempC < el.meltingPoint) return 's';
-      if (el.boilingPoint != null && tempC >= el.boilingPoint) return 'g';
-      if (el.z === 2 && tempC >= -269) return 'g';
+
+      // Hélio não solidifica à pressão ambiente (exige ~25 atm perto de 0 K)
+      if (el.z === 2) {
+        const heSolidLimitP = 25 + Math.pow(Math.max(0, tempC + 273.15), 1.5) * 18;
+        if (pressureAtm >= heSolidLimitP && tempC < -268) return 's';
+        const tbK = (-269 + 273.15) / Math.max(0.15, 1 - (8.314 / 88) * Math.log(pressureAtm));
+        return (tempC + 273.15) >= tbK ? 'g' : 'l';
+      }
+
+      // Ajuste do ponto de fusão pela relação de Clausius-Clapeyron (dT/dP)
+      const meltingSlope = ANOMALOUS_MELTING_Z.has(el.z) ? -0.005 : 0.015;
+      const adjustedMeltingC = el.meltingPoint + meltingSlope * (pressureAtm - 1);
+
+      if (el.boilingPoint == null) {
+        return tempC < adjustedMeltingC ? 's' : 'l';
+      }
+
+      // Ajuste do ponto de ebulição pela eq. de Clausius-Clapeyron + Regra de Trouton
+      const tb1K = Math.max(1, el.boilingPoint + 273.15);
+      const denom = 1 - (8.314 / 88) * Math.log(pressureAtm);
+      const adjustedBoilingC = denom <= 0.1
+        ? Infinity
+        : (tb1K / denom) - 273.15;
+
+      // Abaixo do ponto triplo (ebulição <= fusão), ocorre sublimação direta
+      if (adjustedBoilingC <= adjustedMeltingC) {
+        return tempC < adjustedBoilingC ? 's' : 'g';
+      }
+
+      if (tempC < adjustedMeltingC) return 's';
+      if (tempC >= adjustedBoilingC) return 'g';
       return 'l';
+    }
+
+    function formatPressure(atm) {
+      if (atm >= 100) return `${Math.round(atm)} atm`;
+      if (atm >= 10) return `${atm.toFixed(1).replace('.', ',')} atm`;
+      if (atm >= 1) return `${atm.toFixed(2).replace('.', ',')} atm`;
+      return `${atm.toFixed(3).replace('.', ',')} atm`;
     }
 
     /* ==========================================================================
@@ -1252,6 +1300,7 @@
     const cells = {};
     let currentMode = 'cat';
     let currentTemp = 25;
+    let currentPressure = 1;
     let activeCategoryFilter = null;
     let searchQuery = '';
     let activeCardZ = null;
@@ -1268,9 +1317,16 @@
             <button id="clear-q" title="Limpar busca">×</button>
           </div>
           <div id="temp-control">
-            <label for="temp-slider">Temp:</label>
-            <input type="range" id="temp-slider" min="-273" max="6000" value="25">
-            <span id="temp-val">25 °C (298 K)</span>
+            <div class="slider-group">
+              <label for="temp-slider">Temp:</label>
+              <input type="range" id="temp-slider" min="-273" max="6000" value="25">
+              <span id="temp-val">25 °C (298 K)</span>
+            </div>
+            <div class="slider-group">
+              <label for="press-slider">Pressão:</label>
+              <input type="range" id="press-slider" min="-3" max="3" step="0.05" value="0">
+              <span id="press-val">1,00 atm</span>
+            </div>
           </div>
         </div>
       </div>
@@ -1339,7 +1395,7 @@
           fg = '#111';
           subLabel = el.name;
         } else if (currentMode === 'st') {
-          const st = STATES[getPhysicalState(el, currentTemp)];
+          const st = STATES[getPhysicalState(el, currentTemp, currentPressure)];
           bg = st[1];
           fg = st[2];
           subLabel = st[0];
@@ -1364,7 +1420,7 @@
       if (currentMode === 'cat') {
         $('#md').textContent = 'Classificação por família química. Clique em um elemento para ver seu modelo atômico ou filtre pela legenda.';
       } else if (currentMode === 'st') {
-        $('#md').textContent = `Estado físico da matéria a ${currentTemp} °C (${currentTemp + 273} K). Arraste o controle para simular aquecimento ou resfriamento.`;
+        $('#md').textContent = `Estado físico da matéria a ${currentTemp} °C (${currentTemp + 273} K) e ${formatPressure(currentPressure)}. Arraste os controles para simular.`;
       } else {
         $('#md').textContent = `${modeCfg.n} (${modeCfg.u}) — escala visual do menor valor (azul) ao maior valor (vermelho).`;
       }
@@ -1471,6 +1527,13 @@
       renderTable();
     };
 
+    $('#press-slider').oninput = e => {
+      const exp = Number(e.target.value);
+      currentPressure = Math.abs(exp) < 0.001 ? 1 : Math.pow(10, exp);
+      $('#press-val').textContent = formatPressure(currentPressure);
+      renderTable();
+    };
+
     $('#lgb').onclick = () => {
       const lg = $('#lg');
       const isOpen = lg.classList.toggle('open');
@@ -1567,8 +1630,9 @@
       const periodNum = row > 8 ? (row === 9 ? 6 : 7) : row;
       const valence = sh[sh.length - 1];
 
-      const state25 = STATES[getPhysicalState(el, 25)][0];
-      const stateSim = STATES[getPhysicalState(el, currentTemp)][0];
+      const state25 = STATES[getPhysicalState(el, 25, 1)][0];
+      const stateSim = STATES[getPhysicalState(el, currentTemp, currentPressure)][0];
+      const isCustomCond = currentTemp !== 25 || Math.abs(currentPressure - 1) > 0.001;
 
       const toKelvin = c => c == null ? '—' : `${formatNum(c + 273.15, { d: 2 })} K`;
       const liquidRange = (el.meltingPoint != null && el.boilingPoint != null)
@@ -1667,7 +1731,7 @@
           <div class="tab-panel ${activeTab === 'overview' ? 'active' : ''}" id="panel-overview">
             <div class="prop-grid">
               ${propBox('Classificação Periódica', isFBlock ? `Série dos ${CATEGORIES[el.category]}` : GROUP_NAMES[col], `Período ${periodNum} · Bloco ${block.toUpperCase()}`, true)}
-              ${propBox('Estado Físico (25 °C)', state25, currentTemp !== 25 ? `A ${currentTemp} °C: ${stateSim}` : 'Condições ambientes (CNTP)')}
+              ${propBox('Estado Físico (25 °C)', state25, isCustomCond ? `A ${currentTemp} °C e ${formatPressure(currentPressure)}: ${stateSim}` : 'Condições ambientes (CNTP)')}
               ${propBox('Elétrons de Valência', `${valence} elétron(s)`, `Camada ${SHELL_INFO[sh.length - 1].letter} (n = ${sh.length})`)}
               ${propBox('Estados de Oxidação', getOxidationTendency(el, col, valence), 'Nox mais comuns / tendência')}
               ${propBox('Eletronegatividade', el.electronegativity == null ? 'Não definida' : `${formatNum(el.electronegativity, { d: 2 })} Pauling`, el.electronegativity >= 3 ? 'Alta afinidade eletrônica' : el.electronegativity != null && el.electronegativity < 1.2 ? 'Caráter fortemente eletropositivo' : 'Escala de Linus Pauling')}

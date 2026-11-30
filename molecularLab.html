@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0f17">
+  <title>Simulador de Interações Atômicas e Moléculas</title>
+  <style>
+    :root {
+      --bg-dark: #0b0f17;
+      --bg-panel: #151c2c;
+      --bg-panel-hover: #1e283e;
+      --border-subtle: #2a3654;
+      --text-main: #eef2f9;
+      --text-muted: #8e9bb3;
+      --accent: #5b8cff;
+
+      --cat-a: #f59e0b;
+      --cat-e: #facc15;
+      --cat-t: #e58b87;
+      --cat-l: #f2a07b;
+      --cat-c: #c58ad8;
+      --cat-r: #8fa99c;
+      --cat-s: #6fd08c;
+      --cat-n: #38d060;
+      --cat-h: #2cc9c9;
+      --cat-g: #5b9af0;
+
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: radial-gradient(1100px 650px at 15% -10%, #1c2947, transparent), var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* ==========================================================================
+       CABEÇALHO E BARRA DE SALVAMENTO (LOCALSTORAGE)
+       ========================================================================== */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      border-bottom: 1px solid #1a2236;
+      background: rgba(11, 15, 23, 0.88);
+      backdrop-filter: blur(8px);
+      z-index: 25;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand h1 {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .brand span {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 99px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .btn:hover {
+      background: var(--bg-panel-hover);
+      transform: translateY(-1px);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #4f7cff, #8a5cff);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(79, 124, 255, 0.35);
+    }
+    .btn.danger:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .storage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 14px;
+      background: rgba(17, 23, 38, 0.92);
+      border-bottom: 1px solid #1c263d;
+      font-size: 12px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .storage-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .storage-bar input,
+    .storage-bar select {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 12px;
+      outline: none;
+    }
+    .storage-bar input:focus,
+    .storage-bar select:focus {
+      border-color: var(--accent);
+    }
+
+    /* ==========================================================================
+       ÁREA DE TRABALHO PRINCIPAL E MENUS COLAPSÁVEIS
+       ========================================================================== */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .side-panel {
+      width: 268px;
+      min-width: 268px;
+      background: rgba(21, 28, 44, 0.78);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width 0.25s ease, min-width 0.25s ease;
+      z-index: 15;
+    }
+    .side-panel.left { border-right: 1px solid var(--border-subtle); }
+    .side-panel.right {
+      width: 332px;
+      min-width: 332px;
+      border-left: 1px solid var(--border-subtle);
+    }
+    .side-panel.collapsed {
+      width: 40px;
+      min-width: 40px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(15, 21, 35, 0.55);
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .side-panel.collapsed .panel-title,
+    .side-panel.collapsed .panel-body {
+      display: none;
+    }
+    .side-panel.collapsed .panel-header {
+      justify-content: center;
+      padding: 10px 4px;
+    }
+
+    .collapse-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .collapse-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .panel-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(91, 140, 255, 0.25);
+    }
+
+    .atom-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .atom-grid::-webkit-scrollbar,
+    .panel-body::-webkit-scrollbar {
+      width: 5px;
+    }
+    .atom-grid::-webkit-scrollbar-thumb,
+    .panel-body::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+    }
+
+    .atom-btn {
+      background: var(--bg-panel);
+      border: 2px solid transparent;
+      border-radius: 8px;
+      padding: 5px 2px;
+      color: #111;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+      position: relative;
+    }
+    .atom-btn:hover { transform: scale(1.06); z-index: 2; }
+    .atom-btn.selected {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(91, 140, 255, 0.7);
+      transform: scale(1.05);
+    }
+    .atom-btn i {
+      position: absolute;
+      top: 2px;
+      left: 4px;
+      font-size: 8px;
+      font-style: normal;
+      font-weight: 700;
+      opacity: 0.78;
+    }
+    .atom-btn b { font-size: 14px; font-weight: 800; line-height: 1.1; margin-top: 4px; }
+    .atom-btn small {
+      font-size: 8px;
+      font-weight: 600;
+      opacity: 0.88;
+      max-width: 95%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tool-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .mode-btn {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s;
+    }
+    .mode-btn:hover { color: #fff; background: var(--bg-panel-hover); }
+    .mode-btn.active {
+      background: rgba(91, 140, 255, 0.22);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .color-picker-box {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 10px;
+      padding: 8px;
+    }
+    .color-picker-box.visible { display: flex; }
+    .color-swatches {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .swatch-dot:hover { transform: scale(1.15); }
+    .color-picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .help-box {
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+    .help-box strong { color: #dce4f5; }
+
+    /* ==========================================================================
+       ÁREA CENTRAL: CANVAS COM ZOOM E PAN
+       ========================================================================== */
+    .canvas-area {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      background-image: radial-gradient(rgba(142, 155, 179, 0.16) 1px, transparent 1px);
+      background-size: 24px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #mol-svg {
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    #mol-svg.panning { cursor: grabbing; }
+
+    .canvas-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .formula-banner {
+      background: rgba(21, 28, 44, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 8px 14px;
+      pointer-events: auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+    .formula-banner .f-main {
+      font-size: 21px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+    }
+    .formula-banner .f-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .view-toggles {
+      display: flex;
+      gap: 5px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      align-items: center;
+    }
+    .toggle-pill {
+      background: rgba(21, 28, 44, 0.92);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      padding: 5px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-pill.on {
+      border-color: var(--accent);
+      color: #fff;
+      background: rgba(91, 140, 255, 0.24);
+    }
+
+    .zoom-group {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(21, 28, 44, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .zoom-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: rgba(255, 255, 255, 0.1); }
+    .zoom-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 0 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      font-size: 11px;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-chip {
+      background: rgba(21, 28, 44, 0.92);
+      border: 1px solid var(--border-subtle);
+      padding: 5px 11px;
+      border-radius: 99px;
+      pointer-events: auto;
+    }
+    .status-chip.warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .status-chip.ok {
+      border-color: rgba(56, 208, 96, 0.45);
+      color: #86efac;
+    }
+
+    /* ==========================================================================
+       PAINEL DIREITO: PROPRIEDADES SIMULADAS
+       ========================================================================== */
+    .prop-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .prop-card small {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .prop-card b { font-size: 14px; color: #fff; }
+    .prop-card p {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      line-height: 1.42;
+      margin-top: 4px;
+    }
+
+    .prop-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .color-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+    }
+    .flask-swatch {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+      box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.25), 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: background 0.35s ease;
+    }
+
+    .meter-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.09);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .meter-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.35s ease, background 0.35s ease;
+    }
+
+    .bond-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .bond-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 11.5px;
+    }
+    .bond-tag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* ==========================================================================
+       ELEMENTOS SVG
+       ========================================================================== */
+    .bond-hit {
+      stroke: transparent;
+      stroke-width: 18;
+      cursor: pointer;
+    }
+    .bond-line {
+      stroke: #94a3b8;
+      stroke-linecap: round;
+      transition: stroke 0.2s;
+      pointer-events: none;
+    }
+    .bond-line.ionic {
+      stroke-dasharray: 5 5;
+      stroke: #f59e0b;
+    }
+    .bond-group:hover .bond-line { stroke: #fff; }
+
+    .atom-node { cursor: pointer; }
+    .atom-circle {
+      stroke: rgba(255, 255, 255, 0.85);
+      stroke-width: 2;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+    }
+    .atom-node.selected .atom-circle {
+      stroke: #fff;
+      stroke-width: 3.5;
+      filter: drop-shadow(0 0 14px rgba(91, 140, 255, 0.95));
+    }
+    .atom-symbol {
+      font-size: 15px;
+      font-weight: 800;
+      fill: #111;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+    .charge-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+    .lone-pair-dot {
+      fill: #ffd23f;
+      stroke: #423300;
+      stroke-width: 1;
+      pointer-events: none;
+    }
+
+    @media (max-width: 960px) {
+      body { height: auto; min-height: 100dvh; overflow-y: auto; }
+      .workspace {
+        flex-direction: column;
+        overflow: visible;
+      }
+      .side-panel,
+      .side-panel.left,
+      .side-panel.right {
+        width: 100%;
+        min-width: 100%;
+        border: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .side-panel.collapsed {
+        width: 100%;
+        min-width: 100%;
+      }
+      .canvas-area { height: 440px; flex: none; }
+      .atom-grid { grid-template-columns: repeat(6, 1fr); max-height: 185px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <h1>Laboratório Molecular</h1>
+      <span>118 Elementos · VSEPR &amp; Interações</span>
+    </div>
+    <div class="toolbar">
+      <span style="font-size:11px;color:var(--text-muted);margin-right:2px;">Exemplos:</span>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('H2O'))">Água (H₂O)</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CO2'))">CO₂</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CH4'))">Metano (CH₄)</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('NH3'))">Amônia (NH₃)</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('C6H6'))">Benzeno (C₆H₆)</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('NaCl'))">NaCl</button>
+      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CuSO4'))">[Cu(H₂O)₄]²⁺</button>
+      <button class="btn danger" type="button" onclick="safeRun(clearCanvas)">Limpar</button>
+    </div>
+  </header>
+
+  <!-- BARRA DE ARMAZENAMENTO LOCAL (LOCALSTORAGE) -->
+  <div class="storage-bar">
+    <div class="storage-controls">
+      <strong style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;">Minhas Moléculas:</strong>
+      <input type="text" id="save-name-input" placeholder="Nome da molécula (ex: Etanol)" maxlength="40">
+      <button class="btn primary" type="button" onclick="safeRun(saveCurrentMolecule)">Salvar Molécula</button>
+    </div>
+    <div class="storage-controls">
+      <select id="saved-molecules-select" aria-label="Moléculas salvas">
+        <option value="">— Selecionar molécula salva —</option>
+      </select>
+      <button class="btn" type="button" onclick="safeRun(loadSelectedSavedMolecule)">Carregar</button>
+      <button class="btn danger" type="button" onclick="safeRun(deleteSelectedSavedMolecule)">Excluir</button>
+      <span id="storage-feedback" style="font-size:11px;color:#86efac;"></span>
+    </div>
+  </div>
+
+  <div class="workspace">
+
+    <!-- MENU ESQUERDO COLAPSÁVEL: TODOS OS 118 ELEMENTOS + BUSCA + MODOS -->
+    <aside class="side-panel left" id="left-panel">
+      <div class="panel-header">
+        <span class="panel-title">Átomos &amp; Interações</span>
+        <button class="collapse-btn" type="button" id="btn-collapse-left" title="Colapsar / Expandir menu esquerdo" onclick="safeRun(() => togglePanelCollapse('left-panel', 'btn-collapse-left', 'left'))">◂</button>
+      </div>
+
+      <div class="panel-body">
+        <div class="panel-title">1. Buscar Elemento (1–118)</div>
+        <input type="search" class="search-input" id="atom-search" placeholder="Nome, símbolo, nº ou família…" autocomplete="off">
+        <div class="atom-grid" id="atom-palette"></div>
+
+        <div class="panel-title" style="margin-top:2px;">2. Modo de Interação</div>
+        <div class="tool-modes">
+          <button class="mode-btn active" type="button" id="mode-add" onclick="safeRun(() => setToolMode('add'))">+ Add &amp; Ligar</button>
+          <button class="mode-btn" type="button" id="mode-connect" onclick="safeRun(() => setToolMode('connect'))">⇄ Ligar Átomos</button>
+          <button class="mode-btn" type="button" id="mode-color" onclick="safeRun(() => setToolMode('color'))">🎨 Cor Átomo</button>
+          <button class="mode-btn" type="button" id="mode-bond" onclick="safeRun(() => setToolMode('bond'))">≡ Ordem Ligação</button>
+          <button class="mode-btn" type="button" id="mode-move" onclick="safeRun(() => setToolMode('move'))">✥ Mover</button>
+          <button class="mode-btn" type="button" id="mode-del" onclick="safeRun(() => setToolMode('del'))">✕ Remover</button>
+        </div>
+
+        <div class="color-picker-box" id="color-picker-box">
+          <div class="color-picker-row">
+            <span>Cor ao clicar no átomo:</span>
+            <input type="color" id="custom-atom-color" value="#38bdf8">
+          </div>
+          <div class="color-swatches" id="color-swatches"></div>
+          <button class="btn" type="button" onclick="safeRun(resetSelectedAtomColor)">Restaurar cor padrão do elemento</button>
+        </div>
+
+        <div class="help-box">
+          <strong>Guia rápido:</strong><br>
+          • <b>+ Add &amp; Ligar</b>: clique em um átomo para anexar o elemento escolhido.<br>
+          • <b>⇄ Ligar Átomos</b>: clique no 1º átomo e depois no 2º já na tela para conectá-los.<br>
+          • <b>🎨 Cor Átomo</b>: clique em um átomo na tela para aplicar a cor escolhida.<br>
+          • <b>Zoom / Pan</b>: use o scroll do mouse no canvas ou arraste o fundo vazio.
+        </div>
+      </div>
+    </aside>
+
+    <!-- ÁREA CENTRAL: CANVAS COM ZOOM E PAN -->
+    <main class="canvas-area">
+      <div class="canvas-hud-top">
+        <div class="formula-banner">
+          <div class="f-main" id="mol-formula">H₂O</div>
+          <div class="f-sub" id="mol-mass">Massa Molar: 18,015 g/mol · 3 átomos</div>
+        </div>
+        <div class="view-toggles">
+          <button class="toggle-pill on" type="button" id="tog-lone" onclick="safeRun(() => toggleLayer('lonePairs'))">Pares Livres</button>
+          <button class="toggle-pill on" type="button" id="tog-charges" onclick="safeRun(() => toggleLayer('charges'))">Cargas δ⁺/δ⁻</button>
+          <button class="toggle-pill on" type="button" id="tog-dipoles" onclick="safeRun(() => toggleLayer('dipoles'))">Vetores Dipolo</button>
+          <div class="zoom-group">
+            <button class="zoom-btn" type="button" title="Diminuir zoom" onclick="safeRun(() => changeZoom(-0.15))">−</button>
+            <span class="zoom-label" id="zoom-label">100%</span>
+            <button class="zoom-btn" type="button" title="Aumentar zoom" onclick="safeRun(() => changeZoom(0.15))">+</button>
+            <button class="zoom-btn" type="button" title="Resetar zoom e posição" onclick="safeRun(resetView)">1:1</button>
+          </div>
+          <button class="btn primary" type="button" onclick="safeRun(autoRelaxLayout)">Organizar</button>
+        </div>
+      </div>
+
+      <svg id="mol-svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <marker id="dipole-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8" />
+          </marker>
+        </defs>
+        <g id="camera-group">
+          <g id="layer-dipoles"></g>
+          <g id="layer-bonds"></g>
+          <g id="layer-lonepairs"></g>
+          <g id="layer-atoms"></g>
+          <line id="connect-preview" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="6 4" style="display:none;pointer-events:none;" />
+        </g>
+      </svg>
+
+      <div class="canvas-hud-bottom">
+        <div class="status-chip ok" id="valency-status">Valências estáveis</div>
+        <div class="status-chip" id="cursor-hint">Clique em um átomo para adicionar uma ligação</div>
+      </div>
+    </main>
+
+    <!-- MENU DIREITO COLAPSÁVEL: PROPRIEDADES SIMULADAS -->
+    <aside class="side-panel right" id="right-panel">
+      <div class="panel-header">
+        <button class="collapse-btn" type="button" id="btn-collapse-right" title="Colapsar / Expandir menu direito" onclick="safeRun(() => togglePanelCollapse('right-panel', 'btn-collapse-right', 'right'))">▸</button>
+        <span class="panel-title">Propriedades Simuladas</span>
+      </div>
+
+      <div class="panel-body">
+        <div class="prop-card">
+          <small>Cor e Aspecto Óptico Estimado</small>
+          <div class="color-preview-wrap">
+            <div class="flask-swatch" id="sim-color-swatch"></div>
+            <div>
+              <b id="sim-color-name">Incolor / Translúcido</b>
+              <p id="sim-color-desc">Sem transições eletrônicas na faixa da luz visível (400–700 nm).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="prop-row-2">
+          <div class="prop-card">
+            <small>Carga Formal Total</small>
+            <b id="sim-charge">0 (Neutra)</b>
+            <p id="sim-charge-detail">Equilíbrio prótons/elétrons</p>
+          </div>
+          <div class="prop-card">
+            <small>Polaridade Molecular</small>
+            <b id="sim-polarity">Polar (μ &gt; 0)</b>
+            <p id="sim-solubility">Solúvel em água</p>
+          </div>
+        </div>
+
+        <div class="prop-card">
+          <small>Geometria Molecular (Teoria VSEPR)</small>
+          <b id="sim-geometry">Angular (~104,5°)</b>
+          <p id="sim-geometry-desc">Átomo central O com 2 pares ligantes e 2 pares não-ligantes.</p>
+        </div>
+
+        <div class="prop-card">
+          <small>Índice de Reatividade Química</small>
+          <b id="sim-reactivity-label">Baixa a Moderada (Estável)</b>
+          <div class="meter-track">
+            <div class="meter-fill" id="sim-reactivity-bar" style="width:28%;background:#38d060;"></div>
+          </div>
+          <p id="sim-reactivity-desc">Ligações O–H fortes; atua como solvente anfótero.</p>
+        </div>
+
+        <div class="prop-card">
+          <small>Interações e Ligações Presentes</small>
+          <div class="bond-list" id="sim-bond-list"></div>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. TABELA PERIÓDICA COMPLETA (118 ELEMENTOS) + PROPRIEDADES QUÍMICAS
+       ========================================================================== */
+    const RAW_118 = [
+      [1,"H","Hidrogênio",1.008,"n"],[2,"He","Hélio",4.0026,"g"],[3,"Li","Lítio",6.94,"a"],[4,"Be","Berílio",9.0122,"e"],
+      [5,"B","Boro",10.81,"s"],[6,"C","Carbono",12.011,"n"],[7,"N","Nitrogênio",14.007,"n"],[8,"O","Oxigênio",15.999,"n"],
+      [9,"F","Flúor",18.998,"h"],[10,"Ne","Neônio",20.18,"g"],[11,"Na","Sódio",22.99,"a"],[12,"Mg","Magnésio",24.305,"e"],
+      [13,"Al","Alumínio",26.982,"r"],[14,"Si","Silício",28.085,"s"],[15,"P","Fósforo",30.974,"n"],[16,"S","Enxofre",32.06,"n"],
+      [17,"Cl","Cloro",35.45,"h"],[18,"Ar","Argônio",39.948,"g"],[19,"K","Potássio",39.098,"a"],[20,"Ca","Cálcio",40.078,"e"],
+      [21,"Sc","Escândio",44.956,"t"],[22,"Ti","Titânio",47.867,"t"],[23,"V","Vanádio",50.942,"t"],[24,"Cr","Cromo",51.996,"t"],
+      [25,"Mn","Manganês",54.938,"t"],[26,"Fe","Ferro",55.845,"t"],[27,"Co","Cobalto",58.933,"t"],[28,"Ni","Níquel",58.693,"t"],
+      [29,"Cu","Cobre",63.546,"t"],[30,"Zn","Zinco",65.38,"t"],[31,"Ga","Gálio",69.723,"r"],[32,"Ge","Germânio",72.63,"s"],
+      [33,"As","Arsênio",74.922,"s"],[34,"Se","Selênio",78.971,"n"],[35,"Br","Bromo",79.904,"h"],[36,"Kr","Criptônio",83.798,"g"],
+      [37,"Rb","Rubídio",85.468,"a"],[38,"Sr","Estrôncio",87.62,"e"],[39,"Y","Ítrio",88.906,"t"],[40,"Zr","Zircônio",91.224,"t"],
+      [41,"Nb","Nióbio",92.906,"t"],[42,"Mo","Molibdênio",95.95,"t"],[43,"Tc","Tecnécio",98,"t"],[44,"Ru","Rutênio",101.07,"t"],
+      [45,"Rh","Ródio",102.91,"t"],[46,"Pd","Paládio",106.42,"t"],[47,"Ag","Prata",107.87,"t"],[48,"Cd","Cádmio",112.41,"t"],
+      [49,"In","Índio",114.82,"r"],[50,"Sn","Estanho",118.71,"r"],[51,"Sb","Antimônio",121.76,"s"],[52,"Te","Telúrio",127.6,"s"],
+      [53,"I","Iodo",126.9,"h"],[54,"Xe","Xenônio",131.29,"g"],[55,"Cs","Césio",132.91,"a"],[56,"Ba","Bário",137.33,"e"],
+      [57,"La","Lantânio",138.91,"l"],[58,"Ce","Cério",140.12,"l"],[59,"Pr","Praseodímio",140.91,"l"],[60,"Nd","Neodímio",144.24,"l"],
+      [61,"Pm","Promécio",145,"l"],[62,"Sm","Samário",150.36,"l"],[63,"Eu","Európio",151.96,"l"],[64,"Gd","Gadolínio",157.25,"l"],
+      [65,"Tb","Térbio",158.93,"l"],[66,"Dy","Disprósio",162.5,"l"],[67,"Ho","Hólmio",164.93,"l"],[68,"Er","Érbio",167.26,"l"],
+      [69,"Tm","Túlio",168.93,"l"],[70,"Yb","Itérbio",173.05,"l"],[71,"Lu","Lutécio",174.97,"l"],[72,"Hf","Háfnio",178.49,"t"],
+      [73,"Ta","Tântalo",180.95,"t"],[74,"W","Tungstênio",183.84,"t"],[75,"Re","Rênio",186.21,"t"],[76,"Os","Ósmio",190.23,"t"],
+      [77,"Ir","Irídio",192.22,"t"],[78,"Pt","Platina",195.08,"t"],[79,"Au","Ouro",196.97,"t"],[80,"Hg","Mercúrio",200.59,"t"],
+      [81,"Tl","Tálio",204.38,"r"],[82,"Pb","Chumbo",207.2,"r"],[83,"Bi","Bismuto",208.98,"r"],[84,"Po","Polônio",209,"r"],
+      [85,"At","Astato",210,"h"],[86,"Rn","Radônio",222,"g"],[87,"Fr","Frâncio",223,"a"],[88,"Ra","Rádio",226,"e"],
+      [89,"Ac","Actínio",227,"c"],[90,"Th","Tório",232.04,"c"],[91,"Pa","Protactínio",231.04,"c"],[92,"U","Urânio",238.03,"c"],
+      [93,"Np","Netúnio",237,"c"],[94,"Pu","Plutônio",244,"c"],[95,"Am","Amerício",243,"c"],[96,"Cm","Cúrio",247,"c"],
+      [97,"Bk","Berquélio",247,"c"],[98,"Cf","Califórnio",251,"c"],[99,"Es","Einstênio",252,"c"],[100,"Fm","Férmio",257,"c"],
+      [101,"Md","Mendelévio",258,"c"],[102,"No","Nobélio",259,"c"],[103,"Lr","Laurêncio",266,"c"],[104,"Rf","Rutherfórdio",267,"t"],
+      [105,"Db","Dúbnio",268,"t"],[106,"Sg","Seabórgio",269,"t"],[107,"Bh","Bóhrio",270,"t"],[108,"Hs","Hássio",277,"t"],
+      [109,"Mt","Meitnério",278,"t"],[110,"Ds","Darmstádio",281,"t"],[111,"Rg","Roentgênio",282,"t"],[112,"Cn","Copernício",285,"t"],
+      [113,"Nh","Nihônio",286,"r"],[114,"Fl","Fleróvio",289,"r"],[115,"Mc","Moscóvio",290,"r"],[116,"Lv","Livermório",293,"r"],
+      [117,"Ts","Tenesso",294,"h"],[118,"Og","Oganessônio",294,"g"]
+    ];
+
+    const CATEGORY_NAMES = {
+      a: 'Metais alcalinos', e: 'Metais alcalino-terrosos', t: 'Metais de transição',
+      l: 'Lantanídeos', c: 'Actinídeos', r: 'Metais representativos',
+      s: 'Semimetais', n: 'Não-metais', h: 'Halogênios', g: 'Gases nobres'
+    };
+
+    const SPECIFIC_CHEM = {
+      H:  { en: 2.20, ve: 1, maxB: 1, r: 22 },
+      C:  { en: 2.55, ve: 4, maxB: 4, r: 28 },
+      N:  { en: 3.04, ve: 5, maxB: 4, r: 27 },
+      O:  { en: 3.44, ve: 6, maxB: 2, r: 26 },
+      F:  { en: 3.98, ve: 7, maxB: 1, r: 24, ionColor: '#e6f7d4' },
+      Na: { en: 0.93, ve: 1, maxB: 1, r: 31 },
+      Mg: { en: 1.31, ve: 2, maxB: 2, r: 30 },
+      Al: { en: 1.61, ve: 3, maxB: 3, r: 29 },
+      Si: { en: 1.90, ve: 4, maxB: 4, r: 29 },
+      P:  { en: 2.19, ve: 5, maxB: 5, r: 29 },
+      S:  { en: 2.58, ve: 6, maxB: 6, r: 29, ionColor: '#facc15' },
+      Cl: { en: 3.16, ve: 7, maxB: 1, r: 27, ionColor: '#d9f99d' },
+      K:  { en: 0.82, ve: 1, maxB: 1, r: 32 },
+      Ca: { en: 1.00, ve: 2, maxB: 2, r: 31 },
+      Fe: { en: 1.83, ve: 8, maxB: 6, r: 31, ionColor: '#d97706' },
+      Cu: { en: 1.90, ve: 11, maxB: 4, r: 31, ionColor: '#0284c7' },
+      Br: { en: 2.96, ve: 7, maxB: 1, r: 28, ionColor: '#9a3412' },
+      I:  { en: 2.66, ve: 7, maxB: 1, r: 30, ionColor: '#6b21a8' },
+      Xe: { en: 2.60, ve: 8, maxB: 6, r: 30 }
+    };
+
+    const ATOMS_DB = {};
+    RAW_118.forEach(([z, symbol, name, mass, cat]) => {
+      const sp = SPECIFIC_CHEM[symbol];
+      const defaultVE = cat === 'a' ? 1 : cat === 'e' ? 2 : cat === 'h' ? 7 : cat === 'g' ? 8 : cat === 's' ? 4 : cat === 'r' ? 3 : 6;
+      const defaultMaxB = cat === 'a' ? 1 : cat === 'e' ? 2 : cat === 'h' ? 1 : cat === 'g' ? 2 : cat === 't' ? 6 : 4;
+      const defaultEN = cat === 'a' ? 0.9 : cat === 'e' ? 1.2 : cat === 'h' ? 2.8 : cat === 'g' ? 2.5 : cat === 's' ? 2.0 : cat === 't' ? 1.7 : 2.2;
+      ATOMS_DB[symbol] = {
+        z, symbol, name, mass, cat,
+        en: sp?.en ?? defaultEN,
+        valenceElectrons: sp?.ve ?? defaultVE,
+        maxBonds: sp?.maxB ?? defaultMaxB,
+        radius: sp?.r ?? 27,
+        ionColor: sp?.ionColor ?? null
+      };
+    });
+
+    const STORAGE_KEY = 'mol_sim_saved_molecules_v1';
+    const SWATCH_PALETTE = ['#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#e2e8f0'];
+
+    /* ==========================================================================
+       2. ESTADO GLOBAL, ZOOM/PAN E ELEMENTOS DO DOM
+       ========================================================================== */
+    let nodes = []; // { id, symbol, x, y, customColor? }
+    let bonds = []; // { id, source, target, order }
+    let nextId = 1;
+
+    let selectedElement = 'H';
+    let toolMode = 'add'; // 'add' | 'connect' | 'color' | 'bond' | 'move' | 'del'
+    let selectedNodeId = null;
+    let connectSourceId = null;
+    let draggingNodeId = null;
+
+    let zoomScale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isPanning = false;
+    let panStartClient = { x: 0, y: 0 };
+    let panStartOffset = { x: 0, y: 0 };
+
+    const layersVisible = { lonePairs: true, charges: true, dipoles: true };
+
+    const svg = document.getElementById('mol-svg');
+    const cameraGroup = document.getElementById('camera-group');
+    const layerDipoles = document.getElementById('layer-dipoles');
+    const layerBonds = document.getElementById('layer-bonds');
+    const layerLonePairs = document.getElementById('layer-lonepairs');
+    const layerAtoms = document.getElementById('layer-atoms');
+    const connectPreview = document.getElementById('connect-preview');
+
+    function safeRun(fn) {
+      try {
+        return fn();
+      } catch (err) {
+        console.error('Erro no simulador molecular:', err);
+      }
+    }
+
+    const normalizeText = str => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    /* ==========================================================================
+       3. MENUS COLAPSÁVEIS E PALETA DE 118 ELEMENTOS COM BUSCA
+       ========================================================================== */
+    function togglePanelCollapse(panelId, btnId, side) {
+      const panel = document.getElementById(panelId);
+      const btn = document.getElementById(btnId);
+      if (!panel || !btn) return;
+      const collapsed = panel.classList.toggle('collapsed');
+      if (side === 'left') {
+        btn.textContent = collapsed ? '▸' : '◂';
+      } else {
+        btn.textContent = collapsed ? '◂' : '▸';
+      }
+    }
+
+    function renderPalette(filterText = '') {
+      const palette = document.getElementById('atom-palette');
+      if (!palette) return;
+      const q = normalizeText(filterText.trim());
+      palette.innerHTML = '';
+
+      const list = RAW_118.filter(([z, sym, name, , cat]) => {
+        if (!q) return true;
+        return (
+          String(z) === q ||
+          sym.toLowerCase().includes(q) ||
+          normalizeText(name).includes(q) ||
+          normalizeText(CATEGORY_NAMES[cat] || '').includes(q)
+        );
+      });
+
+      if (list.length === 0) {
+        palette.innerHTML = '<div style="grid-column:span 4;font-size:11px;color:var(--text-muted);padding:8px;text-align:center;">Nenhum átomo encontrado</div>';
+        return;
+      }
+
+      list.forEach(([z, sym, name, , cat]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'atom-btn' + (sym === selectedElement ? ' selected' : '');
+        btn.style.background = `var(--cat-${cat})`;
+        btn.title = `${z} · ${name} (${sym})`;
+        btn.innerHTML = `<i>${z}</i><b>${sym}</b><small>${name}</small>`;
+        btn.onclick = () => safeRun(() => {
+          selectedElement = sym;
+          palette.querySelectorAll('.atom-btn').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          if (toolMode !== 'add' && toolMode !== 'color') setToolMode('add');
+        });
+        palette.appendChild(btn);
+      });
+    }
+
+    function initColorSwatches() {
+      const wrap = document.getElementById('color-swatches');
+      const picker = document.getElementById('custom-atom-color');
+      if (!wrap || !picker) return;
+      wrap.innerHTML = '';
+
+      SWATCH_PALETTE.forEach(hex => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'swatch-dot';
+        dot.style.background = hex;
+        dot.title = `Usar cor ${hex}`;
+        dot.onclick = () => safeRun(() => {
+          picker.value = hex;
+          applyColorToSelectedNode(hex);
+        });
+        wrap.appendChild(dot);
+      });
+
+      picker.oninput = e => safeRun(() => {
+        applyColorToSelectedNode(e.target.value);
+      });
+    }
+
+    function applyColorToSelectedNode(hex) {
+      if (selectedNodeId === null) return;
+      const target = nodes.find(n => n.id === selectedNodeId);
+      if (!target) return;
+      target.customColor = hex;
+      updateSimulation();
+    }
+
+    function resetSelectedAtomColor() {
+      if (selectedNodeId === null) return;
+      const target = nodes.find(n => n.id === selectedNodeId);
+      if (!target) return;
+      delete target.customColor;
+      updateSimulation();
+    }
+
+    function setToolMode(mode) {
+      toolMode = mode;
+      connectSourceId = null;
+      connectPreview.style.display = 'none';
+
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`mode-${mode}`)?.classList.add('active');
+
+      const colorBox = document.getElementById('color-picker-box');
+      if (colorBox) colorBox.classList.toggle('visible', mode === 'color');
+
+      const hints = {
+        add: 'Clique em um átomo para anexar o elemento selecionado (ou clique no fundo vazio se não houver átomos)',
+        connect: 'Clique no 1º átomo e depois no 2º átomo já na tela para criar ou reforçar a ligação',
+        color: 'Escolha uma cor e clique em qualquer átomo na tela para colorir',
+        bond: 'Clique sobre uma ligação para alternar entre Simples (1), Dupla (2) e Tripla (3)',
+        move: 'Arraste um átomo para mover ou arraste o fundo vazio para navegar',
+        del: 'Clique em um átomo ou ligação para removê-lo'
+      };
+      document.getElementById('cursor-hint').textContent = hints[mode] || '';
+      svg.style.cursor = mode === 'del' ? 'not-allowed' : mode === 'move' ? 'grab' : 'crosshair';
+    }
+
+    function toggleLayer(layerName) {
+      layersVisible[layerName] = !layersVisible[layerName];
+      const map = { lonePairs: 'tog-lone', charges: 'tog-charges', dipoles: 'tog-dipoles' };
+      document.getElementById(map[layerName])?.classList.toggle('on', layersVisible[layerName]);
+      updateSimulation();
+    }
+
+    /* ==========================================================================
+       4. ZOOM E PAN NO CANVAS SVG
+       ========================================================================== */
+    function applyCameraTransform() {
+      cameraGroup.setAttribute('transform', `translate(${panX}, ${panY}) scale(${zoomScale})`);
+      const lbl = document.getElementById('zoom-label');
+      if (lbl) lbl.textContent = `${Math.round(zoomScale * 100)}%`;
+    }
+
+    function changeZoom(delta, clientX = null, clientY = null) {
+      const prevScale = zoomScale;
+      zoomScale = Math.max(0.4, Math.min(2.8, Number((zoomScale + delta).toFixed(2))));
+      if (clientX !== null && clientY !== null) {
+        const pt = clientToWorld(clientX, clientY);
+        panX -= (pt.x * zoomScale - pt.x * prevScale);
+        panY -= (pt.y * zoomScale - pt.y * prevScale);
+      }
+      applyCameraTransform();
+    }
+
+    function resetView() {
+      zoomScale = 1;
+      panX = 0;
+      panY = 0;
+      applyCameraTransform();
+    }
+
+    function clientToSvgBase(clientX, clientY) {
+      const ctm = svg.getScreenCTM?.();
+      if (!ctm) return { x: 400, y: 280 };
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(ctm.inverse());
+    }
+
+    function clientToWorld(clientX, clientY) {
+      const base = clientToSvgBase(clientX, clientY);
+      const safeScale = zoomScale || 1;
+      return {
+        x: (base.x - panX) / safeScale,
+        y: (base.y - panY) / safeScale
+      };
+    }
+
+    svg.addEventListener('wheel', e => safeRun(() => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      changeZoom(delta, e.clientX, e.clientY);
+    }), { passive: false });
+
+    /* ==========================================================================
+       5. MANIPULAÇÃO DE ÁTOMOS E LIGAÇÕES (INCLUINDO LIGAR ÁTOMOS EXISTENTES)
+       ========================================================================== */
+    function addAtomAt(symbol, x, y, connectToId = null, order = 1, shouldUpdate = true) {
+      if (!ATOMS_DB[symbol]) return null;
+      const id = nextId++;
+      nodes.push({ id, symbol, x, y });
+      if (connectToId !== null && nodes.some(n => n.id === connectToId)) {
+        bonds.push({ id: nextId++, source: connectToId, target: id, order });
+      }
+      selectedNodeId = id;
+      if (shouldUpdate) updateSimulation();
+      return id;
+    }
+
+    function connectExistingAtoms(idA, idB) {
+      if (idA === idB) return;
+      const existing = bonds.find(b =>
+        (b.source === idA && b.target === idB) || (b.source === idB && b.target === idA)
+      );
+      if (existing) {
+        existing.order = (existing.order % 3) + 1;
+      } else {
+        bonds.push({ id: nextId++, source: idA, target: idB, order: 1 });
+      }
+    }
+
+    function findFreeAngleAround(node) {
+      const neighbors = bonds
+        .filter(b => b.source === node.id || b.target === node.id)
+        .map(b => {
+          const otherId = b.source === node.id ? b.target : b.source;
+          const other = nodes.find(n => n.id === otherId);
+          return other ? Math.atan2(other.y - node.y, other.x - node.x) : 0;
+        });
+
+      if (neighbors.length === 0) return -Math.PI / 6;
+      if (neighbors.length === 1) return neighbors[0] + (Math.PI * 109.5) / 180;
+
+      neighbors.sort((a, b) => a - b);
+      let bestGap = -1;
+      let bestAngle = 0;
+      for (let i = 0; i < neighbors.length; i++) {
+        const a1 = neighbors[i];
+        const a2 = i + 1 < neighbors.length ? neighbors[i + 1] : neighbors[0] + Math.PI * 2;
+        const gap = a2 - a1;
+        if (gap > bestGap) {
+          bestGap = gap;
+          bestAngle = a1 + gap / 2;
+        }
+      }
+      return bestAngle;
+    }
+
+    function handleAtomClick(node, e) {
+      e.stopPropagation();
+      selectedNodeId = node.id;
+
+      if (toolMode === 'del') {
+        if (nodes.length <= 1) {
+          clearCanvas();
+          return;
+        }
+        nodes = nodes.filter(n => n.id !== node.id);
+        bonds = bonds.filter(b => b.source !== node.id && b.target !== node.id);
+        if (connectSourceId === node.id) {
+          connectSourceId = null;
+          connectPreview.style.display = 'none';
+        }
+        selectedNodeId = nodes[0]?.id ?? null;
+        updateSimulation();
+        return;
+      }
+
+      if (toolMode === 'color') {
+        const picker = document.getElementById('custom-atom-color');
+        node.customColor = picker?.value || '#38bdf8';
+        updateSimulation();
+        return;
+      }
+
+      if (toolMode === 'connect') {
+        if (connectSourceId === null) {
+          connectSourceId = node.id;
+          connectPreview.setAttribute('x1', node.x);
+          connectPreview.setAttribute('y1', node.y);
+          connectPreview.setAttribute('x2', node.x);
+          connectPreview.setAttribute('y2', node.y);
+          connectPreview.style.display = 'block';
+          document.getElementById('cursor-hint').textContent = `Origem ${node.symbol} selecionada — clique no 2º átomo para ligar`;
+        } else if (connectSourceId !== node.id) {
+          connectExistingAtoms(connectSourceId, node.id);
+          connectSourceId = null;
+          connectPreview.style.display = 'none';
+          document.getElementById('cursor-hint').textContent = 'Ligação criada/atualizada! Selecione outro átomo para iniciar nova conexão';
+          updateSimulation();
+        }
+        return;
+      }
+
+      if (toolMode === 'add') {
+        const angle = findFreeAngleAround(node);
+        const dist = 105;
+        const nx = Math.max(-400, Math.min(1200, node.x + Math.cos(angle) * dist));
+        const ny = Math.max(-300, Math.min(900, node.y + Math.sin(angle) * dist));
+        addAtomAt(selectedElement, nx, ny, node.id, 1);
+      } else {
+        updateSimulation();
+      }
+    }
+
+    function handleBondClick(bond, e) {
+      e.stopPropagation();
+      if (toolMode === 'del') {
+        bonds = bonds.filter(b => b.id !== bond.id);
+      } else {
+        bond.order = (bond.order % 3) + 1;
+      }
+      updateSimulation();
+    }
+
+    svg.addEventListener('pointerdown', e => safeRun(() => {
+      if (e.target === svg) {
+        if (nodes.length === 0 && toolMode === 'add') {
+          const pt = clientToWorld(e.clientX, e.clientY);
+          addAtomAt(selectedElement, pt.x, pt.y);
+          return;
+        }
+        isPanning = true;
+        svg.classList.add('panning');
+        panStartClient = { x: e.clientX, y: e.clientY };
+        panStartOffset = { x: panX, y: panY };
+      }
+    }));
+
+    svg.addEventListener('pointermove', e => safeRun(() => {
+      if (draggingNodeId !== null) {
+        const node = nodes.find(n => n.id === draggingNodeId);
+        if (!node) return;
+        const pt = clientToWorld(e.clientX, e.clientY);
+        node.x = pt.x;
+        node.y = pt.y;
+        updateSimulation();
+        return;
+      }
+
+      if (connectSourceId !== null && toolMode === 'connect') {
+        const pt = clientToWorld(e.clientX, e.clientY);
+        connectPreview.setAttribute('x2', pt.x);
+        connectPreview.setAttribute('y2', pt.y);
+      }
+
+      if (isPanning) {
+        const ctm = svg.getScreenCTM?.();
+        const scaleX = ctm?.a || 1;
+        const scaleY = ctm?.d || 1;
+        panX = panStartOffset.x + (e.clientX - panStartClient.x) / scaleX;
+        panY = panStartOffset.y + (e.clientY - panStartClient.y) / scaleY;
+        applyCameraTransform();
+      }
+    }));
+
+    window.addEventListener('pointerup', () => {
+      draggingNodeId = null;
+      isPanning = false;
+      svg.classList.remove('panning');
+    });
+
+    function clearCanvas() {
+      nodes = [];
+      bonds = [];
+      selectedNodeId = null;
+      connectSourceId = null;
+      draggingNodeId = null;
+      connectPreview.style.display = 'none';
+      updateSimulation();
+    }
+
+    /* ==========================================================================
+       6. SALVAMENTO E CARREGAMENTO VIA LOCALSTORAGE
+       ========================================================================== */
+    function setStorageFeedback(msg, isError = false) {
+      const el = document.getElementById('storage-feedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? '#fca5a5' : '#86efac';
+      clearTimeout(setStorageFeedback._timer);
+      setStorageFeedback._timer = setTimeout(() => { el.textContent = ''; }, 3200);
+    }
+
+    function readSavedMolecules() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (err) {
+        console.warn('Falha ao ler localStorage:', err);
+        return [];
+      }
+    }
+
+    function writeSavedMolecules(items) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        return true;
+      } catch (err) {
+        console.warn('Falha ao gravar no localStorage:', err);
+        setStorageFeedback('Erro ao salvar no navegador', true);
+        return false;
+      }
+    }
+
+    function refreshSavedMoleculesDropdown(selectName = '') {
+      const select = document.getElementById('saved-molecules-select');
+      if (!select) return;
+      const items = readSavedMolecules();
+      select.innerHTML = '<option value="">— Selecionar molécula salva —</option>';
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item.name;
+        opt.textContent = `${item.name} (${item.formula || 'molécula'})`;
+        if (item.name === selectName) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function saveCurrentMolecule() {
+      if (nodes.length === 0) {
+        setStorageFeedback('Adicione ao menos 1 átomo antes de salvar', true);
+        return;
+      }
+      const input = document.getElementById('save-name-input');
+      const analysis = analyzeMolecule();
+      const defaultName = analysis?.formula || `Molécula ${Date.now().toString().slice(-4)}`;
+      const name = (input?.value || '').trim() || defaultName;
+
+      const items = readSavedMolecules().filter(m => m.name !== name);
+      items.unshift({
+        name,
+        formula: analysis?.formula || '',
+        savedAt: new Date().toISOString(),
+        nodes: nodes.map(n => ({ id: n.id, symbol: n.symbol, x: n.x, y: n.y, customColor: n.customColor })),
+        bonds: bonds.map(b => ({ id: b.id, source: b.source, target: b.target, order: b.order }))
+      });
+
+      if (writeSavedMolecules(items)) {
+        if (input) input.value = '';
+        refreshSavedMoleculesDropdown(name);
+        setStorageFeedback(`Salva: "${name}"`);
+      }
+    }
+
+    function loadSelectedSavedMolecule() {
+      const select = document.getElementById('saved-molecules-select');
+      const targetName = select?.value;
+      if (!targetName) {
+        setStorageFeedback('Escolha uma molécula na lista', true);
+        return;
+      }
+      const found = readSavedMolecules().find(m => m.name === targetName);
+      if (!found || !Array.isArray(found.nodes)) {
+        setStorageFeedback('Molécula não encontrada', true);
+        return;
+      }
+
+      nodes = found.nodes
+        .filter(n => ATOMS_DB[n.symbol])
+        .map(n => ({
+          id: Number(n.id) || nextId++,
+          symbol: n.symbol,
+          x: Number(n.x) || 400,
+          y: Number(n.y) || 280,
+          ...(n.customColor ? { customColor: n.customColor } : {})
+        }));
+
+      const validIds = new Set(nodes.map(n => n.id));
+      bonds = (Array.isArray(found.bonds) ? found.bonds : [])
+        .filter(b => validIds.has(b.source) && validIds.has(b.target))
+        .map(b => ({
+          id: Number(b.id) || nextId++,
+          source: b.source,
+          target: b.target,
+          order: [1, 2, 3].includes(b.order) ? b.order : 1
+        }));
+
+      const maxExistingId = Math.max(
+        1,
+        ...nodes.map(n => n.id),
+        ...bonds.map(b => b.id)
+      );
+      nextId = maxExistingId + 1;
+      selectedNodeId = nodes[0]?.id ?? null;
+      connectSourceId = null;
+      connectPreview.style.display = 'none';
+      resetView();
+      updateSimulation();
+      setStorageFeedback(`Carregada: "${found.name}"`);
+    }
+
+    function deleteSelectedSavedMolecule() {
+      const select = document.getElementById('saved-molecules-select');
+      const targetName = select?.value;
+      if (!targetName) {
+        setStorageFeedback('Selecione uma molécula para excluir', true);
+        return;
+      }
+      const remaining = readSavedMolecules().filter(m => m.name !== targetName);
+      if (writeSavedMolecules(remaining)) {
+        refreshSavedMoleculesDropdown('');
+        setStorageFeedback(`Excluída: "${targetName}"`);
+      }
+    }
+
+    /* ==========================================================================
+       7. RELAXAMENTO VSEPR E MOTOR QUÍMICO
+       ========================================================================== */
+    function autoRelaxLayout() {
+      if (nodes.length < 2) return;
+      const idealLen = 110;
+
+      for (let step = 0; step < 120; step++) {
+        const forces = new Map(nodes.map(n => [n.id, { fx: 0, fy: 0 }]));
+
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const d = Math.hypot(dx, dy) || 1;
+            const rep = 4800 / (d * d);
+            const ux = dx / d, uy = dy / d;
+            forces.get(a.id).fx -= ux * rep;
+            forces.get(a.id).fy -= uy * rep;
+            forces.get(b.id).fx += ux * rep;
+            forces.get(b.id).fy += uy * rep;
+          }
+        }
+
+        bonds.forEach(b => {
+          const a = nodes.find(n => n.id === b.source);
+          const c = nodes.find(n => n.id === b.target);
+          if (!a || !c) return;
+          const dx = c.x - a.x;
+          const dy = c.y - a.y;
+          const d = Math.hypot(dx, dy) || 1;
+          const targetD = b.order === 3 ? 92 : b.order === 2 ? 100 : idealLen;
+          const spring = (d - targetD) * 0.08;
+          const ux = dx / d, uy = dy / d;
+          forces.get(a.id).fx += ux * spring;
+          forces.get(a.id).fy += uy * spring;
+          forces.get(c.id).fx -= ux * spring;
+          forces.get(c.id).fy -= uy * spring;
+        });
+
+        nodes.forEach(n => {
+          const f = forces.get(n.id);
+          n.x += Math.max(-12, Math.min(12, f.fx));
+          n.y += Math.max(-12, Math.min(12, f.fy));
+        });
+      }
+
+      const cx = nodes.reduce((s, n) => s + n.x, 0) / nodes.length;
+      const cy = nodes.reduce((s, n) => s + n.y, 0) / nodes.length;
+      nodes.forEach(n => {
+        n.x += (400 - cx);
+        n.y += (280 - cy);
+      });
+
+      resetView();
+      updateSimulation();
+    }
+
+    function analyzeMolecule() {
+      if (nodes.length === 0) return null;
+
+      const counts = {};
+      let totalMass = 0;
+      nodes.forEach(n => {
+        const db = ATOMS_DB[n.symbol];
+        counts[n.symbol] = (counts[n.symbol] || 0) + 1;
+        totalMass += db.mass;
+      });
+
+      const sub = num => num > 1 ? String(num).replace(/\d/g, d => '₀₁₂₃₄₅₆₇₈₉'[d]) : '';
+      const keys = Object.keys(counts);
+      const orderedKeys = [];
+      if (counts.C) orderedKeys.push('C');
+      if (counts.H) orderedKeys.push('H');
+      keys.filter(k => k !== 'C' && k !== 'H').sort().forEach(k => orderedKeys.push(k));
+      const formula = orderedKeys.map(k => k + sub(counts[k])).join('');
+
+      const atomStats = new Map();
+      let totalFormalCharge = 0;
+      const valencyIssues = [];
+
+      nodes.forEach(n => {
+        const db = ATOMS_DB[n.symbol];
+        const incidentBonds = bonds.filter(b => b.source === n.id || b.target === n.id);
+        const bondOrderSum = incidentBonds.reduce((s, b) => s + b.order, 0);
+
+        let nonBondingElectrons = 0;
+        let formalCharge = 0;
+
+        if (db.cat === 'a' || db.cat === 'e') {
+          nonBondingElectrons = 0;
+          formalCharge = bondOrderSum > 0 ? db.valenceElectrons : 0;
+        } else if (db.cat === 't') {
+          nonBondingElectrons = Math.max(0, db.valenceElectrons - bondOrderSum);
+          formalCharge = bondOrderSum > 0 ? 2 : 0;
+        } else {
+          nonBondingElectrons = Math.max(0, db.valenceElectrons - bondOrderSum);
+          if (n.symbol === 'H' && bondOrderSum > 1) valencyIssues.push('H excedeu 1 ligação');
+          else if (bondOrderSum > db.maxBonds) valencyIssues.push(`${n.symbol} excedeu valência máxima (${db.maxBonds})`);
+          else if (bondOrderSum < db.maxBonds && !['N', 'P', 'S', 'Fe', 'Cu', 'Xe'].includes(n.symbol) && db.cat !== 'l' && db.cat !== 'c') {
+            valencyIssues.push(`${n.symbol} com valência incompleta (${bondOrderSum}/${db.maxBonds})`);
+          }
+          if (n.symbol === 'N' && bondOrderSum === 4) formalCharge = +1;
+          if (n.symbol === 'O' && bondOrderSum === 3) formalCharge = +1;
+          if (n.symbol === 'O' && bondOrderSum === 1) formalCharge = -1;
+          if (n.symbol === 'Cl' && bondOrderSum === 0 && nodes.length > 1) formalCharge = -1;
+        }
+
+        const lonePairs = Math.floor(nonBondingElectrons / 2);
+        const unpairedElectrons = nonBondingElectrons % 2;
+        totalFormalCharge += formalCharge;
+
+        atomStats.set(n.id, {
+          db,
+          bondOrderSum,
+          lonePairs,
+          unpairedElectrons,
+          formalCharge,
+          partialCharge: 0,
+          neighbors: incidentBonds.length
+        });
+      });
+
+      let netDipoleX = 0, netDipoleY = 0;
+      let hasIonic = false;
+      let hasMultipleBonds = false;
+      const analyzedBonds = [];
+
+      bonds.forEach(b => {
+        const n1 = nodes.find(n => n.id === b.source);
+        const n2 = nodes.find(n => n.id === b.target);
+        if (!n1 || !n2) return;
+        const s1 = atomStats.get(n1.id);
+        const s2 = atomStats.get(n2.id);
+
+        if (b.order > 1) hasMultipleBonds = true;
+
+        const deltaEN = Math.abs(s1.db.en - s2.db.en);
+        let type = 'Covalente Apolar';
+        let badgeBg = 'rgba(56, 208, 96, 0.18)';
+        let badgeColor = '#86efac';
+
+        if (deltaEN >= 1.7) {
+          type = 'Iônica';
+          badgeBg = 'rgba(245, 158, 11, 0.22)';
+          badgeColor = '#fcd34d';
+          hasIonic = true;
+        } else if (deltaEN >= 0.4) {
+          type = 'Covalente Polar';
+          badgeBg = 'rgba(56, 189, 248, 0.2)';
+          badgeColor = '#7dd3fc';
+        }
+
+        const transfer = Math.min(0.85, deltaEN * 0.22) * (b.order === 1 ? 1 : 1.15);
+        if (s1.db.en < s2.db.en) {
+          s1.partialCharge += transfer;
+          s2.partialCharge -= transfer;
+        } else if (s2.db.en < s1.db.en) {
+          s2.partialCharge += transfer;
+          s1.partialCharge -= transfer;
+        }
+
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const sign = s2.db.en >= s1.db.en ? 1 : -1;
+        const dipMag = deltaEN * b.order;
+        netDipoleX += (dx / dist) * dipMag * sign;
+        netDipoleY += (dy / dist) * dipMag * sign;
+
+        analyzedBonds.push({ bond: b, n1, n2, deltaEN, type, badgeBg, badgeColor });
+      });
+
+      let centralNode = nodes[0];
+      let maxConnections = -1;
+      nodes.forEach(n => {
+        const st = atomStats.get(n.id);
+        if (st && st.neighbors > maxConnections && n.symbol !== 'H') {
+          maxConnections = st.neighbors;
+          centralNode = n;
+        }
+      });
+
+      const cStat = atomStats.get(centralNode.id) || { neighbors: 0, lonePairs: 0 };
+      const stericNumber = cStat.neighbors + cStat.lonePairs;
+      let geometry = 'Átomo Isolado';
+      let geometryDesc = 'Adicione ligações para formar uma estrutura molecular.';
+
+      if (nodes.length === 2) {
+        geometry = 'Linear (180°)';
+        geometryDesc = 'Toda molécula diatômica possui geometria estritamente linear.';
+      } else if (nodes.length > 2) {
+        const key = `${cStat.neighbors}-${cStat.lonePairs}`;
+        const vseprMap = {
+          '2-0': ['Linear (180°)', `Átomo central ${centralNode.symbol} sem pares livres (hibridização sp).`],
+          '2-1': ['Angular (~119°)', `2 ligantes e 1 par livre em ${centralNode.symbol} (sp²).`],
+          '2-2': ['Angular (~104,5°)', `Repulsão de 2 pares livres em ${centralNode.symbol} comprime o ângulo (sp³).`],
+          '3-0': ['Trigonal Plana (120°)', `3 ligantes simétricos ao redor de ${centralNode.symbol} (sp²).`],
+          '3-1': ['Piramidal Trigonal (~107°)', `3 ligantes e 1 par livre no topo de ${centralNode.symbol} (sp³).`],
+          '4-0': ['Tetraédrica (109,5°)', `4 ligantes distribuídos simetricamente em 3D ao redor de ${centralNode.symbol} (sp³).`],
+          '4-1': ['Gangorra / Seesaw (~90° / 120°)', `4 ligantes e 1 par livre equatorial em ${centralNode.symbol} (sp³d).`],
+          '4-2': ['Quadrada Plana (90°)', `4 ligantes no plano e 2 pares livres axiais em ${centralNode.symbol} (sp³d²).`],
+          '5-0': ['Bipiramidal Trigonal (90° / 120°)', `5 ligantes ao redor de ${centralNode.symbol} (octeto expandido sp³d).`],
+          '6-0': ['Octaédrica (90°)', `6 ligantes simétricos ao redor de ${centralNode.symbol} (sp³d²).`]
+        };
+        if (vseprMap[key]) {
+          [geometry, geometryDesc] = vseprMap[key];
+        } else {
+          geometry = `Poliatômica (Nº Estérico ${stericNumber})`;
+          geometryDesc = `${cStat.neighbors} átomos ligados e ${cStat.lonePairs} par(es) livre(s) no centro ${centralNode.symbol}.`;
+        }
+      }
+
+      const netDipoleMag = Math.hypot(netDipoleX, netDipoleY);
+      const isSymmetric = (cStat.lonePairs === 0 && nodes.length > 2 && new Set(nodes.filter(n => n.id !== centralNode.id).map(n => n.symbol)).size === 1);
+      const isPolar = !isSymmetric && (netDipoleMag > 0.45 || totalFormalCharge !== 0);
+
+      let swatchColor = 'linear-gradient(135deg, rgba(255,255,255,0.22), rgba(148,163,184,0.12))';
+      let colorName = 'Incolor / Translúcido';
+      let colorDesc = 'Absorção apenas no ultravioleta ou infravermelho; sem cor no espectro visível.';
+
+      const customColored = nodes.find(n => n.customColor);
+      const coloredAtom = nodes.find(n => ATOMS_DB[n.symbol].ionColor);
+
+      if (customColored) {
+        swatchColor = customColored.customColor;
+        colorName = `Cor Personalizada (${customColored.customColor})`;
+        colorDesc = `Cor atribuída manualmente ao átomo ${customColored.symbol} para simulação visual.`;
+      } else if (coloredAtom) {
+        const sym = coloredAtom.symbol;
+        if (sym === 'Cu') {
+          swatchColor = '#0284c7';
+          colorName = 'Azul Celeste / Turquesa';
+          colorDesc = 'Transições eletrônicas d–d no íon Cu²⁺ (3d⁹) absorvem na faixa do laranja/vermelho.';
+        } else if (sym === 'Fe') {
+          swatchColor = '#b45309';
+          colorName = 'Âmbar / Castanho-Avermelhado';
+          colorDesc = 'Transferência de carga ligante-metal e transições nos orbitais 3d do Ferro.';
+        } else if (sym === 'Br') {
+          swatchColor = '#9a3412';
+          colorName = 'Castanho-Avermelhado';
+          colorDesc = 'Halogênio pesado com transições n → σ* que absorvem luz azul-esverdeada.';
+        } else if (sym === 'I') {
+          swatchColor = '#6b21a8';
+          colorName = 'Violeta Profundo';
+          colorDesc = 'Orbital molecular HOMO-LUMO estreito do Iodo absorve luz amarelo-esverdeada.';
+        } else if (sym === 'Cl') {
+          swatchColor = '#bef264';
+          colorName = 'Amarelo-Esverdeado Pálido';
+          colorDesc = 'Absorção fraca na região violeta do espectro visível.';
+        } else if (sym === 'S' && counts.S >= 2) {
+          swatchColor = '#facc15';
+          colorName = 'Amarelo Citrino';
+          colorDesc = 'Ligações S–S deslocam a absorção para o limite do azul-violeta.';
+        }
+      } else if (counts.C >= 6 && hasMultipleBonds) {
+        swatchColor = 'linear-gradient(135deg, #e2e8f0, #cbd5e1)';
+        colorName = 'Incolor (Líquido Refrativo)';
+        colorDesc = 'Anel aromático conjugado absorve fortemente no UV (~254 nm), permanecendo incolor ao olho humano.';
+      } else if (hasIonic) {
+        swatchColor = '#f8fafc';
+        colorName = 'Branco Cristalino (Sólido Iônico)';
+        colorDesc = 'Retículo cristalino iônico dispersa a luz visível difusamente (aparência branca/opaca).';
+      }
+
+      const hasRadicals = [...atomStats.values()].some(s => s.unpairedElectrons > 0);
+      let reactivityScore = 20;
+      const reasons = [];
+
+      if (hasRadicals || valencyIssues.length > 0) {
+        reactivityScore += 55;
+        reasons.push('possui valência incompleta ou elétrons desemparelhados');
+      }
+      if (hasMultipleBonds) {
+        reactivityScore += 20;
+        reasons.push('ligações π suscetíveis a adição');
+      }
+      if (hasIonic) {
+        reactivityScore += 25;
+        reasons.push('dissociação iônica em meio polar');
+      }
+      if (counts.F || counts.Na || counts.K) {
+        reactivityScore += 25;
+        reasons.push('elevada diferença de eletronegatividade/reatividade');
+      }
+      if (nodes.length === 2 && counts.N === 2) {
+        reactivityScore = 10;
+        reasons.length = 0;
+        reasons.push('tripla ligação N≡N de alta energia');
+      }
+
+      reactivityScore = Math.min(98, reactivityScore);
+      const reactivityLabel = reactivityScore >= 70 ? 'Muito Alta (Reativa / Instável)'
+        : reactivityScore >= 45 ? 'Moderada a Alta'
+        : 'Baixa (Estável)';
+      const reactivityColor = reactivityScore >= 70 ? '#ef4444'
+        : reactivityScore >= 45 ? '#f59e0b'
+        : '#38d060';
+
+      return {
+        formula,
+        totalMass,
+        atomStats,
+        analyzedBonds,
+        totalFormalCharge,
+        valencyIssues,
+        geometry,
+        geometryDesc,
+        isPolar,
+        hasIonic,
+        swatchColor,
+        colorName,
+        colorDesc,
+        reactivityScore,
+        reactivityLabel,
+        reactivityColor,
+        reactivityDesc: reasons.length ? `Comportamento: ${reasons.join('; ')}.` : 'Estrutura eletrônica fechada e estável.'
+      };
+    }
+
+    /* ==========================================================================
+       8. RENDERIZAÇÃO DO SVG E DO PAINEL LATERAL
+       ========================================================================== */
+    function updateSimulation() {
+      layerDipoles.innerHTML = '';
+      layerBonds.innerHTML = '';
+      layerLonePairs.innerHTML = '';
+      layerAtoms.innerHTML = '';
+
+      const analysis = analyzeMolecule();
+
+      if (!analysis) {
+        document.getElementById('mol-formula').textContent = 'Espaço Vazio';
+        document.getElementById('mol-mass').textContent = 'Escolha um átomo à esquerda e clique no quadro para começar';
+        const st = document.getElementById('valency-status');
+        st.className = 'status-chip';
+        st.textContent = 'Aguardando primeiro átomo…';
+        document.getElementById('sim-bond-list').innerHTML = '<div class="bond-item" style="color:var(--text-muted)">Nenhuma ligação criada</div>';
+        return;
+      }
+
+      document.getElementById('mol-formula').textContent = analysis.formula;
+      document.getElementById('mol-mass').textContent = `Massa Molar: ${analysis.totalMass.toLocaleString('pt-BR', { maximumFractionDigits: 3 })} g/mol · ${nodes.length} átomo(s)`;
+
+      const statusEl = document.getElementById('valency-status');
+      if (analysis.valencyIssues.length > 0) {
+        statusEl.className = 'status-chip warn';
+        statusEl.textContent = `⚠ Atenção: ${analysis.valencyIssues[0]}`;
+      } else {
+        statusEl.className = 'status-chip ok';
+        statusEl.textContent = '✓ Camadas de valência estabilizadas';
+      }
+
+      analysis.analyzedBonds.forEach(item => {
+        const { bond, n1, n2, deltaEN, type } = item;
+        const dx = n2.x - n1.x;
+        const dy = n2.y - n1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'bond-group');
+        g.onclick = e => safeRun(() => handleBondClick(bond, e));
+
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        hit.setAttribute('x1', n1.x); hit.setAttribute('y1', n1.y);
+        hit.setAttribute('x2', n2.x); hit.setAttribute('y2', n2.y);
+        hit.setAttribute('class', 'bond-hit');
+        g.appendChild(hit);
+
+        const offsets = bond.order === 1 ? [0] : bond.order === 2 ? [-4.5, 4.5] : [-7, 0, 7];
+        offsets.forEach(off => {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', n1.x + nx * off);
+          line.setAttribute('y1', n1.y + ny * off);
+          line.setAttribute('x2', n2.x + nx * off);
+          line.setAttribute('y2', n2.y + ny * off);
+          line.setAttribute('stroke-width', bond.order === 1 ? 3.5 : 2.6);
+          line.setAttribute('class', 'bond-line' + (type === 'Iônica' ? ' ionic' : ''));
+          g.appendChild(line);
+        });
+
+        layerBonds.appendChild(g);
+
+        if (layersVisible.dipoles && deltaEN >= 0.4) {
+          const s1 = analysis.atomStats.get(n1.id);
+          const s2 = analysis.atomStats.get(n2.id);
+          const [from, to] = s1.db.en < s2.db.en ? [n1, n2] : [n2, n1];
+          const dipLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          const pad = 34;
+          const ux = (to.x - from.x) / len;
+          const uy = (to.y - from.y) / len;
+          dipLine.setAttribute('x1', from.x + ux * pad + nx * 13);
+          dipLine.setAttribute('y1', from.y + uy * pad + ny * 13);
+          dipLine.setAttribute('x2', to.x - ux * pad + nx * 13);
+          dipLine.setAttribute('y2', to.y - uy * pad + ny * 13);
+          dipLine.setAttribute('stroke', '#38bdf8');
+          dipLine.setAttribute('stroke-width', '2');
+          dipLine.setAttribute('marker-end', 'url(#dipole-arrow)');
+          layerDipoles.appendChild(dipLine);
+        }
+      });
+
+      nodes.forEach(node => {
+        const stat = analysis.atomStats.get(node.id);
+        if (!stat) return;
+        const r = stat.db.radius;
+
+        if (layersVisible.lonePairs && stat.lonePairs > 0) {
+          const usedAngles = bonds
+            .filter(b => b.source === node.id || b.target === node.id)
+            .map(b => {
+              const other = nodes.find(n => n.id === (b.source === node.id ? b.target : b.source));
+              return other ? Math.atan2(other.y - node.y, other.x - node.x) : 0;
+            });
+
+          for (let p = 0; p < stat.lonePairs; p++) {
+            let angle = (p * Math.PI * 2) / Math.max(stat.lonePairs, 2) - Math.PI / 2;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              const cand = angle + attempt * 0.52;
+              const tooClose = usedAngles.some(ua => Math.abs(Math.atan2(Math.sin(cand - ua), Math.cos(cand - ua))) < 0.65);
+              if (!tooClose) { angle = cand; break; }
+            }
+            usedAngles.push(angle);
+
+            const distLP = r + 8;
+            const perp = angle + Math.PI / 2;
+            [-3.5, 3.5].forEach(shift => {
+              const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              dot.setAttribute('cx', node.x + Math.cos(angle) * distLP + Math.cos(perp) * shift);
+              dot.setAttribute('cy', node.y + Math.sin(angle) * distLP + Math.sin(perp) * shift);
+              dot.setAttribute('r', '2.8');
+              dot.setAttribute('class', 'lone-pair-dot');
+              layerLonePairs.appendChild(dot);
+            });
+          }
+        }
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const isHighlighted = node.id === selectedNodeId || node.id === connectSourceId;
+        g.setAttribute('class', 'atom-node' + (isHighlighted ? ' selected' : ''));
+        g.onpointerdown = e => safeRun(() => {
+          e.stopPropagation();
+          if (toolMode === 'move' || toolMode === 'add') {
+            draggingNodeId = node.id;
+          }
+        });
+        g.onclick = e => safeRun(() => handleAtomClick(node, e));
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', node.x);
+        circle.setAttribute('cy', node.y);
+        circle.setAttribute('r', r);
+        circle.setAttribute('fill', node.customColor || `var(--cat-${stat.db.cat})`);
+        circle.setAttribute('class', 'atom-circle');
+        g.appendChild(circle);
+
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('x', node.x);
+        text.setAttribute('y', node.y);
+        text.setAttribute('class', 'atom-symbol');
+        text.textContent = node.symbol;
+        g.appendChild(text);
+
+        if (layersVisible.charges) {
+          let label = '';
+          let fill = '#fff';
+          if (stat.formalCharge !== 0) {
+            label = stat.formalCharge > 0 ? `+${stat.formalCharge}` : `${stat.formalCharge}`;
+            fill = stat.formalCharge > 0 ? '#60a5fa' : '#f87171';
+          } else if (Math.abs(stat.partialCharge) >= 0.08) {
+            label = stat.partialCharge > 0 ? 'δ+' : 'δ−';
+            fill = stat.partialCharge > 0 ? '#7dd3fc' : '#fca5a5';
+          }
+          if (label) {
+            const cText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            cText.setAttribute('x', node.x + r * 0.85);
+            cText.setAttribute('y', node.y - r * 0.85);
+            cText.setAttribute('fill', fill);
+            cText.setAttribute('class', 'charge-badge');
+            cText.textContent = label;
+            g.appendChild(cText);
+          }
+        }
+
+        layerAtoms.appendChild(g);
+      });
+
+      document.getElementById('sim-color-swatch').style.background = analysis.swatchColor;
+      document.getElementById('sim-color-name').textContent = analysis.colorName;
+      document.getElementById('sim-color-desc').textContent = analysis.colorDesc;
+
+      const q = analysis.totalFormalCharge;
+      document.getElementById('sim-charge').textContent = q === 0 ? '0 (Neutra)' : (q > 0 ? `+${q} (Cátion)` : `${q} (Ânion)`);
+      document.getElementById('sim-charge-detail').textContent = q === 0 ? 'Carga líquida nula' : 'Espécie eletricamente carregada';
+
+      document.getElementById('sim-polarity').textContent = analysis.hasIonic ? 'Iônica / Forte Dipolo' : (analysis.isPolar ? 'Polar (μ > 0)' : 'Apolar (μ ≈ 0)');
+      document.getElementById('sim-solubility').textContent = (analysis.isPolar || analysis.hasIonic) ? 'Hidrofílica (solúvel em água)' : 'Lipofílica (solúvel em apolares)';
+
+      document.getElementById('sim-geometry').textContent = analysis.geometry;
+      document.getElementById('sim-geometry-desc').textContent = analysis.geometryDesc;
+
+      document.getElementById('sim-reactivity-label').textContent = analysis.reactivityLabel;
+      const bar = document.getElementById('sim-reactivity-bar');
+      bar.style.width = `${analysis.reactivityScore}%`;
+      bar.style.background = analysis.reactivityColor;
+      document.getElementById('sim-reactivity-desc').textContent = analysis.reactivityDesc;
+
+      const bondListEl = document.getElementById('sim-bond-list');
+      if (analysis.analyzedBonds.length === 0) {
+        bondListEl.innerHTML = '<div class="bond-item" style="color:var(--text-muted)">Átomo isolado (sem ligações)</div>';
+      } else {
+        const orderSymbol = { 1: '—', 2: '=', 3: '≡' };
+        bondListEl.innerHTML = analysis.analyzedBonds.map(b => `
+          <div class="bond-item">
+            <span><strong>${b.n1.symbol}${orderSymbol[b.bond.order]}${b.n2.symbol}</strong> <small style="color:var(--text-muted)">(Δχ = ${b.deltaEN.toFixed(2)})</small></span>
+            <span class="bond-tag" style="background:${b.badgeBg};color:${b.badgeColor}">${b.type}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /* ==========================================================================
+       9. PRESETS E INICIALIZAÇÃO SEGURA
+       ========================================================================== */
+    function loadPreset(name) {
+      nodes = [];
+      bonds = [];
+      nextId = 1;
+      connectSourceId = null;
+      connectPreview.style.display = 'none';
+      resetView();
+
+      if (name === 'H2O') {
+        const o = addAtomAt('O', 400, 265, null, 1, false);
+        addAtomAt('H', 315, 330, o, 1, false);
+        addAtomAt('H', 485, 330, o, 1, false);
+      } else if (name === 'CO2') {
+        const c = addAtomAt('C', 400, 280, null, 1, false);
+        addAtomAt('O', 280, 280, c, 2, false);
+        addAtomAt('O', 520, 280, c, 2, false);
+      } else if (name === 'CH4') {
+        const c = addAtomAt('C', 400, 280, null, 1, false);
+        addAtomAt('H', 400, 170, c, 1, false);
+        addAtomAt('H', 400, 390, c, 1, false);
+        addAtomAt('H', 290, 280, c, 1, false);
+        addAtomAt('H', 510, 280, c, 1, false);
+      } else if (name === 'NH3') {
+        const n = addAtomAt('N', 400, 260, null, 1, false);
+        addAtomAt('H', 310, 335, n, 1, false);
+        addAtomAt('H', 400, 365, n, 1, false);
+        addAtomAt('H', 490, 335, n, 1, false);
+      } else if (name === 'NaCl') {
+        const na = addAtomAt('Na', 340, 280, null, 1, false);
+        addAtomAt('Cl', 460, 280, na, 1, false);
+      } else if (name === 'C6H6') {
+        const rC = 85, rH = 165;
+        const cIds = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 2;
+          cIds.push(addAtomAt('C', 400 + Math.cos(a) * rC, 280 + Math.sin(a) * rC, null, 1, false));
+        }
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 2;
+          bonds.push({ id: nextId++, source: cIds[i], target: cIds[(i + 1) % 6], order: i % 2 === 0 ? 2 : 1 });
+          addAtomAt('H', 400 + Math.cos(a) * rH, 280 + Math.sin(a) * rH, cIds[i], 1, false);
+        }
+      } else if (name === 'CuSO4') {
+        const cu = addAtomAt('Cu', 400, 280, null, 1, false);
+        const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+        dirs.forEach(([dx, dy]) => {
+          const ox = 400 + dx * 105;
+          const oy = 280 + dy * 105;
+          const o = addAtomAt('O', ox, oy, cu, 1, false);
+          addAtomAt('H', ox + dx * 55 - dy * 38, oy + dy * 55 + dx * 38, o, 1, false);
+          addAtomAt('H', ox + dx * 55 + dy * 38, oy + dy * 55 - dx * 38, o, 1, false);
+        });
+      }
+
+      updateSimulation();
+    }
+
+    safeRun(() => {
+      document.getElementById('atom-search')?.addEventListener('input', e => {
+        renderPalette(e.target.value);
+      });
+      renderPalette('');
+      initColorSwatches();
+      refreshSavedMoleculesDropdown('');
+      applyCameraTransform();
+      loadPreset('H2O');
+    });
+  </script>
+</body>
+</html>
