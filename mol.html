@@ -620,14 +620,13 @@
       filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
     }
     .atom-node.selected .atom-circle {
-      stroke: #fff;
+      stroke: #38bdf8;
       stroke-width: 3.5;
       filter: drop-shadow(0 0 14px rgba(91, 140, 255, 0.95));
     }
     .atom-symbol {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      fill: #111;
       text-anchor: middle;
       dominant-baseline: central;
       pointer-events: none;
@@ -848,7 +847,7 @@
 
   <script>
     /* ==========================================================================
-       1. TABELA PERIÓDICA COMPLETA (118 ELEMENTOS) + PROPRIEDADES QUÍMICAS
+       1. TABELA PERIÓDICA COMPLETA (118 ELEMENTOS) + RAIOS ATÔMICOS E CORES CPK
        ========================================================================== */
     const RAW_118 = [
       [1,"H","Hidrogênio",1.008,"n"],[2,"He","Hélio",4.0026,"g"],[3,"Li","Lítio",6.94,"a"],[4,"Be","Berílio",9.0122,"e"],
@@ -889,27 +888,126 @@
       s: 'Semimetais', n: 'Não-metais', h: 'Halogênios', g: 'Gases nobres'
     };
 
-    const SPECIFIC_CHEM = {
-      H:  { en: 2.20, ve: 1, maxB: 1, r: 22 },
-      C:  { en: 2.55, ve: 4, maxB: 4, r: 28 },
-      N:  { en: 3.04, ve: 5, maxB: 4, r: 27 },
-      O:  { en: 3.44, ve: 6, maxB: 2, r: 26 },
-      F:  { en: 3.98, ve: 7, maxB: 1, r: 24, ionColor: '#e6f7d4' },
-      Na: { en: 0.93, ve: 1, maxB: 1, r: 31 },
-      Mg: { en: 1.31, ve: 2, maxB: 2, r: 30 },
-      Al: { en: 1.61, ve: 3, maxB: 3, r: 29 },
-      Si: { en: 1.90, ve: 4, maxB: 4, r: 29 },
-      P:  { en: 2.19, ve: 5, maxB: 5, r: 29 },
-      S:  { en: 2.58, ve: 6, maxB: 6, r: 29, ionColor: '#facc15' },
-      Cl: { en: 3.16, ve: 7, maxB: 1, r: 27, ionColor: '#d9f99d' },
-      K:  { en: 0.82, ve: 1, maxB: 1, r: 32 },
-      Ca: { en: 1.00, ve: 2, maxB: 2, r: 31 },
-      Fe: { en: 1.83, ve: 8, maxB: 6, r: 31, ionColor: '#d97706' },
-      Cu: { en: 1.90, ve: 11, maxB: 4, r: 31, ionColor: '#0284c7' },
-      Br: { en: 2.96, ve: 7, maxB: 1, r: 28, ionColor: '#9a3412' },
-      I:  { en: 2.66, ve: 7, maxB: 1, r: 30, ionColor: '#6b21a8' },
-      Xe: { en: 2.60, ve: 8, maxB: 6, r: 30 }
+    // Raio atômico empírico aproximado em picômetros (pm) para proporção realista no canvas
+    const ATOMIC_RADIUS_PM = {
+      H: 53,  He: 31,  Li: 167, Be: 112, B: 87,   C: 67,   N: 56,   O: 48,   F: 42,   Ne: 38,
+      Na: 190, Mg: 145, Al: 118, Si: 111, P: 98,   S: 88,   Cl: 79,   Ar: 71,   K: 243,  Ca: 194,
+      Sc: 184, Ti: 176, V: 171,  Cr: 166, Mn: 161, Fe: 156,  Co: 152,  Ni: 149,  Cu: 145,  Zn: 142,
+      Ga: 136, Ge: 125, As: 114, Se: 103, Br: 94,  Kr: 88,   Rb: 265,  Sr: 219,  Y: 212,   Zr: 206,
+      Nb: 198, Mo: 190, Tc: 183, Ru: 178, Rh: 173, Pd: 169,  Ag: 165,  Cd: 161,  In: 156,  Sn: 145,
+      Sb: 133, Te: 123, I: 115,  Xe: 108, Cs: 298, Ba: 253,  La: 195,  Ce: 185,  Pr: 247,  Nd: 206,
+      Pm: 205, Sm: 238, Eu: 231, Gd: 233, Tb: 225, Dy: 228,  Ho: 226,  Er: 226,  Tm: 222,  Yb: 222,
+      Lu: 217, Hf: 208, Ta: 200, W: 193,  Re: 188, Os: 185,  Ir: 180,  Pt: 177,  Au: 174,  Hg: 171,
+      Tl: 156, Pb: 154, Bi: 143, Po: 135, At: 127, Rn: 120,  Fr: 348,  Ra: 283,  Ac: 195,  Th: 180,
+      Pa: 180, U: 175,  Np: 175, Pu: 175, Am: 175, Cm: 176,  Bk: 170,  Cf: 170,  Es: 170,  Fm: 170,
+      Md: 170, No: 170, Lr: 170, Rf: 157, Db: 149, Sg: 143,  Bh: 141,  Hs: 134,  Mt: 129,  Ds: 128,
+      Rg: 121, Cn: 122, Nh: 136, Fl: 143, Mc: 162, Lv: 175,  Ts: 165,  Og: 152
     };
+
+    // Cores habituais de livros / CPK por átomo
+    const ELEMENT_BOOK_COLORS = {
+      H:  '#f1f5f9', // Branco / cinza-claro
+      He: '#67e8f9',
+      Li: '#a855f7', // Violeta
+      Be: '#4d7c0f',
+      B:  '#f9a8d4',
+      C:  '#18181b', // Preto / grafite
+      N:  '#2563eb', // Azul
+      O:  '#dc2626', // Vermelho
+      F:  '#84cc16', // Verde-limão
+      Ne: '#22d3ee',
+      Na: '#9333ea', // Violeta
+      Mg: '#15803d', // Verde escuro
+      Al: '#94a3b8', // Cinza-prata
+      Si: '#d97706', // Ocre / bronze
+      P:  '#ea580c', // Laranja
+      S:  '#eab308', // Amarelo
+      Cl: '#16a34a', // Verde
+      Ar: '#06b6d4',
+      K:  '#7e22ce', // Roxo / violeta
+      Ca: '#166534',
+      Fe: '#b45309', // Ferrugem / âmbar
+      Co: '#1d4ed8',
+      Ni: '#10b981',
+      Cu: '#c2410c', // Cobre
+      Zn: '#64748b',
+      Br: '#881337', // Marrom-avermelhado / bordô
+      I:  '#6b21a8', // Roxo profundo
+      Xe: '#0891b2',
+      Ag: '#cbd5e1',
+      Au: '#eab308',
+      Hg: '#9ca3af',
+      Pb: '#475569'
+    };
+
+    const SPECIFIC_CHEM = {
+      H:  { en: 2.20, ve: 1, maxB: 1, ionColor: '#e2e8f0' },
+      C:  { en: 2.55, ve: 4, maxB: 4 },
+      N:  { en: 3.04, ve: 5, maxB: 4 },
+      O:  { en: 3.44, ve: 6, maxB: 2 },
+      F:  { en: 3.98, ve: 7, maxB: 1, ionColor: '#e6f7d4' },
+      Na: { en: 0.93, ve: 1, maxB: 1 },
+      Mg: { en: 1.31, ve: 2, maxB: 2 },
+      Al: { en: 1.61, ve: 3, maxB: 3 },
+      Si: { en: 1.90, ve: 4, maxB: 4 },
+      P:  { en: 2.19, ve: 5, maxB: 5 },
+      S:  { en: 2.58, ve: 6, maxB: 6, ionColor: '#facc15' },
+      Cl: { en: 3.16, ve: 7, maxB: 1, ionColor: '#d9f99d' },
+      K:  { en: 0.82, ve: 1, maxB: 1 },
+      Ca: { en: 1.00, ve: 2, maxB: 2 },
+      Fe: { en: 1.83, ve: 8, maxB: 6, ionColor: '#d97706' },
+      Cu: { en: 1.90, ve: 11, maxB: 4, ionColor: '#0284c7' },
+      Br: { en: 2.96, ve: 7, maxB: 1, ionColor: '#9a3412' },
+      I:  { en: 2.66, ve: 7, maxB: 1, ionColor: '#6b21a8' },
+      Xe: { en: 2.60, ve: 8, maxB: 6 }
+    };
+
+    function computeProportionalCanvasRadius(symbol, cat) {
+      const pm = ATOMIC_RADIUS_PM[symbol] ?? 150;
+      // Escala proporcional entre ~16px (H ~53 pm) e ~46px (Cs/Fr ~298–348 pm)
+      const scaled = 12 + Math.sqrt(pm) * 1.85;
+      const minR = cat === 'n' && symbol === 'H' ? 16 : 18;
+      return Math.round(Math.max(minR, Math.min(48, scaled)));
+    }
+
+    function getDefaultAtomColor(symbol, cat) {
+      if (ELEMENT_BOOK_COLORS[symbol]) return ELEMENT_BOOK_COLORS[symbol];
+      const fallbackByCat = {
+        a: '#9333ea',
+        e: '#15803d',
+        t: '#64748b',
+        l: '#38bdf8',
+        c: '#818cf8',
+        r: '#94a3b8',
+        s: '#d97706',
+        n: '#2563eb',
+        h: '#16a34a',
+        g: '#22d3ee'
+      };
+      return fallbackByCat[cat] || '#64748b';
+    }
+
+    function getContrastingTextColor(hexColor) {
+      if (!hexColor || typeof hexColor !== 'string') return '#111827';
+      const clean = hexColor.replace('#', '').trim();
+      if (clean.length === 3) {
+        const r = parseInt(clean[0] + clean[0], 16);
+        const g = parseInt(clean[1] + clean[1], 16);
+        const b = parseInt(clean[2] + clean[2], 16);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return lum > 0.58 ? '#111827' : '#f8fafc';
+      }
+      if (clean.length >= 6) {
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          return lum > 0.58 ? '#111827' : '#f8fafc';
+        }
+      }
+      return '#f8fafc';
+    }
 
     const ATOMS_DB = {};
     RAW_118.forEach(([z, symbol, name, mass, cat]) => {
@@ -917,18 +1015,21 @@
       const defaultVE = cat === 'a' ? 1 : cat === 'e' ? 2 : cat === 'h' ? 7 : cat === 'g' ? 8 : cat === 's' ? 4 : cat === 'r' ? 3 : 6;
       const defaultMaxB = cat === 'a' ? 1 : cat === 'e' ? 2 : cat === 'h' ? 1 : cat === 'g' ? 2 : cat === 't' ? 6 : 4;
       const defaultEN = cat === 'a' ? 0.9 : cat === 'e' ? 1.2 : cat === 'h' ? 2.8 : cat === 'g' ? 2.5 : cat === 's' ? 2.0 : cat === 't' ? 1.7 : 2.2;
+      const bookColor = getDefaultAtomColor(symbol, cat);
       ATOMS_DB[symbol] = {
         z, symbol, name, mass, cat,
+        atomicRadiusPm: ATOMIC_RADIUS_PM[symbol] ?? 150,
+        bookColor,
         en: sp?.en ?? defaultEN,
         valenceElectrons: sp?.ve ?? defaultVE,
         maxBonds: sp?.maxB ?? defaultMaxB,
-        radius: sp?.r ?? 27,
+        radius: computeProportionalCanvasRadius(symbol, cat),
         ionColor: sp?.ionColor ?? null
       };
     });
 
     const STORAGE_KEY = 'mol_sim_saved_molecules_v1';
-    const SWATCH_PALETTE = ['#38bdf8', '#f43f5e', '#10b981', '#f59e0b', '#a855f7', '#ec4899', '#e2e8f0'];
+    const SWATCH_PALETTE = ['#18181b', '#dc2626', '#2563eb', '#16a34a', '#eab308', '#f1f5f9', '#9333ea'];
 
     /* ==========================================================================
        2. ESTADO GLOBAL, ZOOM/PAN E ELEMENTOS DO DOM
@@ -1011,7 +1112,8 @@
         btn.type = 'button';
         btn.className = 'atom-btn' + (sym === selectedElement ? ' selected' : '');
         btn.style.background = `var(--cat-${cat})`;
-        btn.title = `${z} · ${name} (${sym})`;
+        const info = ATOMS_DB[sym];
+        btn.title = `${z} · ${name} (${sym}) · Raio: ${info.atomicRadiusPm} pm`;
         btn.innerHTML = `<i>${z}</i><b>${sym}</b><small>${name}</small>`;
         btn.onclick = () => safeRun(() => {
           selectedElement = sym;
@@ -1246,7 +1348,9 @@
 
       if (toolMode === 'add') {
         const angle = findFreeAngleAround(node);
-        const dist = 105;
+        const rCurrent = ATOMS_DB[node.symbol]?.radius ?? 26;
+        const rNext = ATOMS_DB[selectedElement]?.radius ?? 22;
+        const dist = Math.max(96, rCurrent + rNext + 58);
         const nx = Math.max(-400, Math.min(1200, node.x + Math.cos(angle) * dist));
         const ny = Math.max(-300, Math.min(900, node.y + Math.sin(angle) * dist));
         addAtomAt(selectedElement, nx, ny, node.id, 1);
@@ -1463,7 +1567,6 @@
        ========================================================================== */
     function autoRelaxLayout() {
       if (nodes.length < 2) return;
-      const idealLen = 110;
 
       for (let step = 0; step < 120; step++) {
         const forces = new Map(nodes.map(n => [n.id, { fx: 0, fy: 0 }]));
@@ -1474,7 +1577,10 @@
             const dx = b.x - a.x;
             const dy = b.y - a.y;
             const d = Math.hypot(dx, dy) || 1;
-            const rep = 4800 / (d * d);
+            const ra = ATOMS_DB[a.symbol]?.radius ?? 26;
+            const rb = ATOMS_DB[b.symbol]?.radius ?? 26;
+            const minSep = ra + rb + 18;
+            const rep = (5200 * (minSep / 52)) / (d * d);
             const ux = dx / d, uy = dy / d;
             forces.get(a.id).fx -= ux * rep;
             forces.get(a.id).fy -= uy * rep;
@@ -1490,7 +1596,10 @@
           const dx = c.x - a.x;
           const dy = c.y - a.y;
           const d = Math.hypot(dx, dy) || 1;
-          const targetD = b.order === 3 ? 92 : b.order === 2 ? 100 : idealLen;
+          const ra = ATOMS_DB[a.symbol]?.radius ?? 26;
+          const rc = ATOMS_DB[c.symbol]?.radius ?? 26;
+          const orderAdjust = b.order === 3 ? -12 : b.order === 2 ? -6 : 0;
+          const targetD = Math.max(85, ra + rc + 46 + orderAdjust);
           const spring = (d - targetD) * 0.08;
           const ux = dx / d, uy = dy / d;
           forces.get(a.id).fx += ux * spring;
@@ -1848,14 +1957,15 @@
           const s1 = analysis.atomStats.get(n1.id);
           const s2 = analysis.atomStats.get(n2.id);
           const [from, to] = s1.db.en < s2.db.en ? [n1, n2] : [n2, n1];
+          const rFrom = (s1.db.radius + s2.db.radius) * 0.5 + 8;
           const dipLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-          const pad = 34;
           const ux = (to.x - from.x) / len;
           const uy = (to.y - from.y) / len;
-          dipLine.setAttribute('x1', from.x + ux * pad + nx * 13);
-          dipLine.setAttribute('y1', from.y + uy * pad + ny * 13);
-          dipLine.setAttribute('x2', to.x - ux * pad + nx * 13);
-          dipLine.setAttribute('y2', to.y - uy * pad + ny * 13);
+          const safePad = Math.min(rFrom, len * 0.35);
+          dipLine.setAttribute('x1', from.x + ux * safePad + nx * 13);
+          dipLine.setAttribute('y1', from.y + uy * safePad + ny * 13);
+          dipLine.setAttribute('x2', to.x - ux * safePad + nx * 13);
+          dipLine.setAttribute('y2', to.y - uy * safePad + ny * 13);
           dipLine.setAttribute('stroke', '#38bdf8');
           dipLine.setAttribute('stroke-width', '2');
           dipLine.setAttribute('marker-end', 'url(#dipole-arrow)');
@@ -1867,6 +1977,8 @@
         const stat = analysis.atomStats.get(node.id);
         if (!stat) return;
         const r = stat.db.radius;
+        const fillColor = node.customColor || stat.db.bookColor;
+        const textColor = getContrastingTextColor(fillColor);
 
         if (layersVisible.lonePairs && stat.lonePairs > 0) {
           const usedAngles = bonds
@@ -1885,7 +1997,7 @@
             }
             usedAngles.push(angle);
 
-            const distLP = r + 8;
+            const distLP = r + 7;
             const perp = angle + Math.PI / 2;
             [-3.5, 3.5].forEach(shift => {
               const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
@@ -1913,13 +2025,15 @@
         circle.setAttribute('cx', node.x);
         circle.setAttribute('cy', node.y);
         circle.setAttribute('r', r);
-        circle.setAttribute('fill', node.customColor || `var(--cat-${stat.db.cat})`);
+        circle.setAttribute('fill', fillColor);
         circle.setAttribute('class', 'atom-circle');
         g.appendChild(circle);
 
         const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         text.setAttribute('x', node.x);
         text.setAttribute('y', node.y);
+        text.setAttribute('fill', textColor);
+        text.setAttribute('font-size', Math.max(11, Math.min(16, Math.round(r * 0.52))));
         text.setAttribute('class', 'atom-symbol');
         text.textContent = node.symbol;
         g.appendChild(text);
@@ -2013,10 +2127,10 @@
         addAtomAt('H', 400, 365, n, 1, false);
         addAtomAt('H', 490, 335, n, 1, false);
       } else if (name === 'NaCl') {
-        const na = addAtomAt('Na', 340, 280, null, 1, false);
-        addAtomAt('Cl', 460, 280, na, 1, false);
+        const na = addAtomAt('Na', 330, 280, null, 1, false);
+        addAtomAt('Cl', 475, 280, na, 1, false);
       } else if (name === 'C6H6') {
-        const rC = 85, rH = 165;
+        const rC = 88, rH = 165;
         const cIds = [];
         for (let i = 0; i < 6; i++) {
           const a = (i * Math.PI) / 3 - Math.PI / 2;
@@ -2031,8 +2145,8 @@
         const cu = addAtomAt('Cu', 400, 280, null, 1, false);
         const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
         dirs.forEach(([dx, dy]) => {
-          const ox = 400 + dx * 105;
-          const oy = 280 + dy * 105;
+          const ox = 400 + dx * 112;
+          const oy = 280 + dy * 112;
           const o = addAtomAt('O', ox, oy, cu, 1, false);
           addAtomAt('H', ox + dx * 55 - dy * 38, oy + dy * 55 + dx * 38, o, 1, false);
           addAtomAt('H', ox + dx * 55 + dy * 38, oy + dy * 55 - dx * 38, o, 1, false);
