@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b0f17">
-  <title>Simulador de Interações Atômicas e Moléculas</title>
+  <title>Simulador de Interações Atômicas e Moléculas 2D/3D</title>
   <style>
     :root {
       --bg-dark: #0b0f17;
@@ -49,7 +49,6 @@
        ========================================================================== */
     header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
       padding: 9px 14px;
@@ -61,28 +60,11 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .brand h1 {
-      font-size: 15.5px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-    }
-    .brand span {
-      font-size: 11px;
-      color: var(--text-muted);
-      background: var(--bg-panel);
-      border: 1px solid var(--border-subtle);
-      padding: 2px 8px;
-      border-radius: 99px;
-    }
-
     .toolbar {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      width: 100%;
       gap: 5px;
       flex-wrap: wrap;
     }
@@ -252,7 +234,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
-      max-height: 240px;
+      max-height: 230px;
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -375,16 +357,21 @@
     .help-box strong { color: #dce4f5; }
 
     /* ==========================================================================
-       ÁREA CENTRAL: CANVAS COM ZOOM E PAN
+       ÁREA CENTRAL: CANVAS 2D (SVG) E CANVAS 3D
        ========================================================================== */
     .canvas-area {
       position: relative;
       flex: 1;
       overflow: hidden;
-      background-image: radial-gradient(rgba(142, 155, 179, 0.16) 1px, transparent 1px);
+      background-color: #0b0f17;
+      background-image: radial-gradient(rgba(142, 155, 179, 0.18) 1px, transparent 1px);
       background-size: 24px 24px;
       display: flex;
       flex-direction: column;
+      transition: background-color 0.25s ease;
+    }
+    .canvas-area.no-grid {
+      background-image: none !important;
     }
 
     #mol-svg {
@@ -396,6 +383,16 @@
     }
     #mol-svg.panning { cursor: grabbing; }
 
+    #mol-3d-canvas {
+      display: none;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+    }
+    #mol-3d-canvas:active { cursor: grabbing; }
+
     .canvas-hud-top {
       position: absolute;
       top: 12px;
@@ -406,7 +403,7 @@
       align-items: flex-start;
       pointer-events: none;
       gap: 10px;
-      flex-wrap: wrap;
+      z-index: 10;
     }
 
     .formula-banner {
@@ -416,7 +413,7 @@
       border-radius: 14px;
       padding: 8px 14px;
       pointer-events: auto;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
     }
     .formula-banner .f-main {
       font-size: 21px;
@@ -447,11 +444,73 @@
       font-size: 11px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
+    .toggle-pill:hover { color: #fff; }
     .toggle-pill.on {
       border-color: var(--accent);
       color: #fff;
-      background: rgba(91, 140, 255, 0.24);
+      background: rgba(91, 140, 255, 0.28);
+    }
+
+    /* Alternador 2D / 3D */
+    .dim-switch {
+      display: inline-flex;
+      background: rgba(21, 28, 44, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: 99px;
+      padding: 2px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .dim-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 4px 11px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .dim-btn.active {
+      background: linear-gradient(135deg, #4f7cff, #8a5cff);
+      color: #fff;
+    }
+
+    /* Seletor de Fundo para Contraste / Print */
+    .bg-control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(21, 28, 44, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 99px;
+      padding: 3px 9px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .bg-swatch {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.15s;
+      flex-shrink: 0;
+    }
+    .bg-swatch:hover { transform: scale(1.18); }
+    .bg-swatch.active {
+      outline: 2px solid #5b8cff;
+      outline-offset: 1px;
+    }
+    .bg-color-input {
+      width: 18px;
+      height: 18px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
     }
 
     .zoom-group {
@@ -493,6 +552,7 @@
       color: var(--text-muted);
       gap: 8px;
       flex-wrap: wrap;
+      z-index: 10;
     }
     .status-chip {
       background: rgba(21, 28, 44, 0.92);
@@ -508,6 +568,16 @@
     .status-chip.ok {
       border-color: rgba(56, 208, 96, 0.45);
       color: #86efac;
+    }
+
+    .controls-3d-bar {
+      display: none;
+      gap: 5px;
+      pointer-events: auto;
+      align-items: center;
+    }
+    .controls-3d-bar.visible {
+      display: inline-flex;
     }
 
     /* ==========================================================================
@@ -602,25 +672,23 @@
       cursor: pointer;
     }
     .bond-line {
-      stroke: #94a3b8;
       stroke-linecap: round;
       transition: stroke 0.2s;
       pointer-events: none;
     }
     .bond-line.ionic {
       stroke-dasharray: 5 5;
-      stroke: #f59e0b;
+      stroke: #f59e0b !important;
     }
-    .bond-group:hover .bond-line { stroke: #fff; }
+    .bond-group:hover .bond-line { stroke: #38bdf8 !important; }
 
     .atom-node { cursor: pointer; }
     .atom-circle {
-      stroke: rgba(255, 255, 255, 0.85);
       stroke-width: 2;
-      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
     }
     .atom-node.selected .atom-circle {
-      stroke: #38bdf8;
+      stroke: #38bdf8 !important;
       stroke-width: 3.5;
       filter: drop-shadow(0 0 14px rgba(91, 140, 255, 0.95));
     }
@@ -662,7 +730,7 @@
         width: 100%;
         min-width: 100%;
       }
-      .canvas-area { height: 440px; flex: none; }
+      .canvas-area { height: 480px; flex: none; }
       .atom-grid { grid-template-columns: repeat(6, 1fr); max-height: 185px; }
     }
   </style>
@@ -670,20 +738,35 @@
 <body>
 
   <header>
-    <div class="brand">
-      <h1>Laboratório Molecular</h1>
-      <span>118 Elementos · VSEPR &amp; Interações</span>
-    </div>
     <div class="toolbar">
-      <span style="font-size:11px;color:var(--text-muted);margin-right:2px;">Exemplos:</span>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('H2O'))">Água (H₂O)</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CO2'))">CO₂</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CH4'))">Metano (CH₄)</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('NH3'))">Amônia (NH₃)</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('C6H6'))">Benzeno (C₆H₆)</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('NaCl'))">NaCl</button>
-      <button class="btn" type="button" onclick="safeRun(() => loadPreset('CuSO4'))">[Cu(H₂O)₄]²⁺</button>
-      <button class="btn danger" type="button" onclick="safeRun(clearCanvas)">Limpar</button>
+      <div>
+        <div class="bg-control-pill" title="Cor de fundo do quadro (ideal para contraste e prints)">
+          <span>Fundo:</span>
+          <button class="bg-swatch active" type="button" data-bg="#0b0f17" style="background:#0b0f17" title="Escuro Padrão" onclick="safeRun(() => setCanvasBackground('#0b0f17', this))"></button>
+          <button class="bg-swatch" type="button" data-bg="#ffffff" style="background:#ffffff" title="Branco Puro (Print)" onclick="safeRun(() => setCanvasBackground('#ffffff', this))"></button>
+          <button class="bg-swatch" type="button" data-bg="#e2e8f0" style="background:#e2e8f0" title="Cinza Claro" onclick="safeRun(() => setCanvasBackground('#e2e8f0', this))"></button>
+          <button class="bg-swatch" type="button" data-bg="#fefce8" style="background:#fefce8" title="Creme / Papel" onclick="safeRun(() => setCanvasBackground('#fefce8', this))"></button>
+          <button class="bg-swatch" type="button" data-bg="#0f172a" style="background:#0f172a" title="Azul Noturno" onclick="safeRun(() => setCanvasBackground('#0f172a', this))"></button>
+          <input type="color" class="bg-color-input" id="custom-bg-color" value="#0b0f17" title="Escolher qualquer cor de fundo">
+          <button class="toggle-pill on" type="button" id="tog-grid" style="padding:2px 6px;font-size:10px;" title="Mostrar/ocultar grade" onclick="safeRun(toggleCanvasGrid)">Grade</button>
+        </div>
+
+        <div class="dim-switch" role="group" aria-label="Modo de visualização">
+          <button class="dim-btn active" type="button" id="btn-view-2d" onclick="safeRun(() => setViewDimension('2d'))">2D Editor</button>
+          <button class="dim-btn" type="button" id="btn-view-3d" onclick="safeRun(() => setViewDimension('3d'))">3D Espacial</button>
+        </div>
+      </div>
+      <div>
+        <span style="font-size:11px;color:var(--text-muted);margin-right:2px;">Exemplos:</span>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('H2O'))">Água (H₂O)</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('CO2'))">CO₂</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('CH4'))">Metano (CH₄)</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('NH3'))">Amônia (NH₃)</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('C6H6'))">Benzeno (C₆H₆)</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('C6H12O6'))">Glicose (C₆H₁₂O₆)</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('NaCl'))">NaCl</button>
+        <button class="btn" type="button" onclick="safeRun(() => loadPreset('CuSO4'))">[Cu(H₂O)₄]²⁺</button>
+      </div>
     </div>
   </header>
 
@@ -700,6 +783,7 @@
       </select>
       <button class="btn" type="button" onclick="safeRun(loadSelectedSavedMolecule)">Carregar</button>
       <button class="btn danger" type="button" onclick="safeRun(deleteSelectedSavedMolecule)">Excluir</button>
+      <button class="btn danger" type="button" onclick="safeRun(clearCanvas)">Limpar</button>
       <span id="storage-feedback" style="font-size:11px;color:#86efac;"></span>
     </div>
   </div>
@@ -718,7 +802,7 @@
         <input type="search" class="search-input" id="atom-search" placeholder="Nome, símbolo, nº ou família…" autocomplete="off">
         <div class="atom-grid" id="atom-palette"></div>
 
-        <div class="panel-title" style="margin-top:2px;">2. Modo de Interação</div>
+        <div class="panel-title" style="margin-top:2px;">2. Modo de Interação (2D)</div>
         <div class="tool-modes">
           <button class="mode-btn active" type="button" id="mode-add" onclick="safeRun(() => setToolMode('add'))">+ Add &amp; Ligar</button>
           <button class="mode-btn" type="button" id="mode-connect" onclick="safeRun(() => setToolMode('connect'))">⇄ Ligar Átomos</button>
@@ -737,41 +821,40 @@
           <button class="btn" type="button" onclick="safeRun(resetSelectedAtomColor)">Restaurar cor padrão do elemento</button>
         </div>
 
-        <div class="help-box">
-          <strong>Guia rápido:</strong><br>
-          • <b>+ Add &amp; Ligar</b>: clique em um átomo para anexar o elemento escolhido.<br>
-          • <b>⇄ Ligar Átomos</b>: clique no 1º átomo e depois no 2º já na tela para conectá-los.<br>
-          • <b>🎨 Cor Átomo</b>: clique em um átomo na tela para aplicar a cor escolhida.<br>
-          • <b>Zoom / Pan</b>: use o scroll do mouse no canvas ou arraste o fundo vazio.
-        </div>
       </div>
     </aside>
 
-    <!-- ÁREA CENTRAL: CANVAS COM ZOOM E PAN -->
-    <main class="canvas-area">
+    <!-- ÁREA CENTRAL: CANVAS 2D E 3D COM SELETOR DE FUNDO -->
+    <main class="canvas-area" id="canvas-area">
       <div class="canvas-hud-top">
         <div class="formula-banner">
           <div class="f-main" id="mol-formula">H₂O</div>
           <div class="f-sub" id="mol-mass">Massa Molar: 18,015 g/mol · 3 átomos</div>
         </div>
+
         <div class="view-toggles">
+
+
           <button class="toggle-pill on" type="button" id="tog-lone" onclick="safeRun(() => toggleLayer('lonePairs'))">Pares Livres</button>
           <button class="toggle-pill on" type="button" id="tog-charges" onclick="safeRun(() => toggleLayer('charges'))">Cargas δ⁺/δ⁻</button>
           <button class="toggle-pill on" type="button" id="tog-dipoles" onclick="safeRun(() => toggleLayer('dipoles'))">Vetores Dipolo</button>
+
           <div class="zoom-group">
             <button class="zoom-btn" type="button" title="Diminuir zoom" onclick="safeRun(() => changeZoom(-0.15))">−</button>
             <span class="zoom-label" id="zoom-label">100%</span>
             <button class="zoom-btn" type="button" title="Aumentar zoom" onclick="safeRun(() => changeZoom(0.15))">+</button>
-            <button class="zoom-btn" type="button" title="Resetar zoom e posição" onclick="safeRun(resetView)">1:1</button>
+            <button class="zoom-btn" type="button" title="Resetar zoom e orientação" onclick="safeRun(resetView)">1:1</button>
           </div>
-          <button class="btn primary" type="button" onclick="safeRun(autoRelaxLayout)">Organizar</button>
+
+          <button class="btn primary" type="button" onclick="safeRun(reorganizeCurrentView)">Organizar</button>
         </div>
       </div>
 
+      <!-- CANVAS 2D (SVG) -->
       <svg id="mol-svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet">
         <defs>
           <marker id="dipole-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#38bdf8" />
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#0284c7" />
           </marker>
         </defs>
         <g id="camera-group">
@@ -783,8 +866,18 @@
         </g>
       </svg>
 
+      <!-- CANVAS 3D INTERATIVO -->
+      <canvas id="mol-3d-canvas"></canvas>
+
       <div class="canvas-hud-bottom">
         <div class="status-chip ok" id="valency-status">Valências estáveis</div>
+
+        <div class="controls-3d-bar" id="controls-3d-bar">
+          <button class="toggle-pill on" type="button" id="tog-3d-spin" onclick="safeRun(toggle3dAutoSpin)">⟳ Auto-girar</button>
+          <button class="toggle-pill" type="button" id="tog-3d-vdw" onclick="safeRun(toggle3dSpaceFilling)">● Esferas van der Waals</button>
+          <button class="toggle-pill on" type="button" id="tog-3d-labels" onclick="safeRun(toggle3dLabels)">Aa Símbolos</button>
+        </div>
+
         <div class="status-chip" id="cursor-hint">Clique em um átomo para adicionar uma ligação</div>
       </div>
     </main>
@@ -888,7 +981,6 @@
       s: 'Semimetais', n: 'Não-metais', h: 'Halogênios', g: 'Gases nobres'
     };
 
-    // Raio atômico empírico aproximado em picômetros (pm) para proporção realista no canvas
     const ATOMIC_RADIUS_PM = {
       H: 53,  He: 31,  Li: 167, Be: 112, B: 87,   C: 67,   N: 56,   O: 48,   F: 42,   Ne: 38,
       Na: 190, Mg: 145, Al: 118, Si: 111, P: 98,   S: 88,   Cl: 79,   Ar: 71,   K: 243,  Ca: 194,
@@ -904,40 +996,14 @@
       Rg: 121, Cn: 122, Nh: 136, Fl: 143, Mc: 162, Lv: 175,  Ts: 165,  Og: 152
     };
 
-    // Cores habituais de livros / CPK por átomo
     const ELEMENT_BOOK_COLORS = {
-      H:  '#f1f5f9', // Branco / cinza-claro
-      He: '#67e8f9',
-      Li: '#a855f7', // Violeta
-      Be: '#4d7c0f',
-      B:  '#f9a8d4',
-      C:  '#18181b', // Preto / grafite
-      N:  '#2563eb', // Azul
-      O:  '#dc2626', // Vermelho
-      F:  '#84cc16', // Verde-limão
-      Ne: '#22d3ee',
-      Na: '#9333ea', // Violeta
-      Mg: '#15803d', // Verde escuro
-      Al: '#94a3b8', // Cinza-prata
-      Si: '#d97706', // Ocre / bronze
-      P:  '#ea580c', // Laranja
-      S:  '#eab308', // Amarelo
-      Cl: '#16a34a', // Verde
-      Ar: '#06b6d4',
-      K:  '#7e22ce', // Roxo / violeta
-      Ca: '#166534',
-      Fe: '#b45309', // Ferrugem / âmbar
-      Co: '#1d4ed8',
-      Ni: '#10b981',
-      Cu: '#c2410c', // Cobre
-      Zn: '#64748b',
-      Br: '#881337', // Marrom-avermelhado / bordô
-      I:  '#6b21a8', // Roxo profundo
-      Xe: '#0891b2',
-      Ag: '#cbd5e1',
-      Au: '#eab308',
-      Hg: '#9ca3af',
-      Pb: '#475569'
+      H:  '#f1f5f9', He: '#67e8f9', Li: '#a855f7', Be: '#4d7c0f', B:  '#f9a8d4',
+      C:  '#27272a', N:  '#2563eb', O:  '#dc2626', F:  '#84cc16', Ne: '#22d3ee',
+      Na: '#9333ea', Mg: '#15803d', Al: '#94a3b8', Si: '#d97706', P:  '#ea580c',
+      S:  '#eab308', Cl: '#16a34a', Ar: '#06b6d4', K:  '#7e22ce', Ca: '#166534',
+      Fe: '#b45309', Co: '#1d4ed8', Ni: '#10b981', Cu: '#c2410c', Zn: '#64748b',
+      Br: '#881337', I:  '#6b21a8', Xe: '#0891b2', Ag: '#cbd5e1', Au: '#eab308',
+      Hg: '#9ca3af', Pb: '#475569'
     };
 
     const SPECIFIC_CHEM = {
@@ -964,7 +1030,6 @@
 
     function computeProportionalCanvasRadius(symbol, cat) {
       const pm = ATOMIC_RADIUS_PM[symbol] ?? 150;
-      // Escala proporcional entre ~16px (H ~53 pm) e ~46px (Cs/Fr ~298–348 pm)
       const scaled = 12 + Math.sqrt(pm) * 1.85;
       const minR = cat === 'n' && symbol === 'H' ? 16 : 18;
       return Math.round(Math.max(minR, Math.min(48, scaled)));
@@ -973,40 +1038,26 @@
     function getDefaultAtomColor(symbol, cat) {
       if (ELEMENT_BOOK_COLORS[symbol]) return ELEMENT_BOOK_COLORS[symbol];
       const fallbackByCat = {
-        a: '#9333ea',
-        e: '#15803d',
-        t: '#64748b',
-        l: '#38bdf8',
-        c: '#818cf8',
-        r: '#94a3b8',
-        s: '#d97706',
-        n: '#2563eb',
-        h: '#16a34a',
-        g: '#22d3ee'
+        a: '#9333ea', e: '#15803d', t: '#64748b', l: '#38bdf8', c: '#818cf8',
+        r: '#94a3b8', s: '#d97706', n: '#2563eb', h: '#16a34a', g: '#22d3ee'
       };
       return fallbackByCat[cat] || '#64748b';
     }
 
+    function getHexLuminance(hexColor) {
+      if (!hexColor || typeof hexColor !== 'string') return 0.1;
+      let clean = hexColor.replace('#', '').trim();
+      if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+      if (clean.length < 6) return 0.1;
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return 0.1;
+      return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    }
+
     function getContrastingTextColor(hexColor) {
-      if (!hexColor || typeof hexColor !== 'string') return '#111827';
-      const clean = hexColor.replace('#', '').trim();
-      if (clean.length === 3) {
-        const r = parseInt(clean[0] + clean[0], 16);
-        const g = parseInt(clean[1] + clean[1], 16);
-        const b = parseInt(clean[2] + clean[2], 16);
-        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-        return lum > 0.58 ? '#111827' : '#f8fafc';
-      }
-      if (clean.length >= 6) {
-        const r = parseInt(clean.slice(0, 2), 16);
-        const g = parseInt(clean.slice(2, 4), 16);
-        const b = parseInt(clean.slice(4, 6), 16);
-        if (!Number.isNaN(r) && !Number.isNaN(g) && !Number.isNaN(b)) {
-          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-          return lum > 0.58 ? '#111827' : '#f8fafc';
-        }
-      }
-      return '#f8fafc';
+      return getHexLuminance(hexColor) > 0.58 ? '#111827' : '#f8fafc';
     }
 
     const ATOMS_DB = {};
@@ -1032,18 +1083,19 @@
     const SWATCH_PALETTE = ['#18181b', '#dc2626', '#2563eb', '#16a34a', '#eab308', '#f1f5f9', '#9333ea'];
 
     /* ==========================================================================
-       2. ESTADO GLOBAL, ZOOM/PAN E ELEMENTOS DO DOM
+       2. ESTADO GLOBAL, ZOOM/PAN, FUNDO E ESTADO 3D
        ========================================================================== */
-    let nodes = []; // { id, symbol, x, y, customColor? }
+    let nodes = []; // { id, symbol, x, y, x3, y3, z3, customColor? }
     let bonds = []; // { id, source, target, order }
     let nextId = 1;
 
     let selectedElement = 'H';
-    let toolMode = 'add'; // 'add' | 'connect' | 'color' | 'bond' | 'move' | 'del'
+    let toolMode = 'add';
     let selectedNodeId = null;
     let connectSourceId = null;
     let draggingNodeId = null;
 
+    // Câmera 2D
     let zoomScale = 1;
     let panX = 0;
     let panY = 0;
@@ -1051,9 +1103,30 @@
     let panStartClient = { x: 0, y: 0 };
     let panStartOffset = { x: 0, y: 0 };
 
+    // Fundo do Canvas (Contraste / Print)
+    let canvasBgColor = '#0b0f17';
+    let isLightCanvasBg = false;
+    let showCanvasGrid = true;
+
+    // Visualização 3D e Física Espacial
+    let viewDimension = '2d';
+    let rotX3d = -0.35;
+    let rotY3d = 0.52;
+    let zoom3d = 1.0;
+    let isDragging3d = false;
+    let lastMouse3d = { x: 0, y: 0 };
+    let autoSpin3d = true;
+    let spaceFilling3d = false;
+    let showLabels3d = true;
+    let animFrame3d = null;
+    let needs3dRebuild = true;
+
     const layersVisible = { lonePairs: true, charges: true, dipoles: true };
 
+    const canvasArea = document.getElementById('canvas-area');
     const svg = document.getElementById('mol-svg');
+    const canvas3d = document.getElementById('mol-3d-canvas');
+    const ctx3d = canvas3d.getContext('2d');
     const cameraGroup = document.getElementById('camera-group');
     const layerDipoles = document.getElementById('layer-dipoles');
     const layerBonds = document.getElementById('layer-bonds');
@@ -1072,18 +1145,100 @@
     const normalizeText = str => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
     /* ==========================================================================
-       3. MENUS COLAPSÁVEIS E PALETA DE 118 ELEMENTOS COM BUSCA
+       3. CONTROLE DE COR DE FUNDO (CONTRASTE & PRINT)
+       ========================================================================== */
+    function setCanvasBackground(hexColor, btnEl = null) {
+      canvasBgColor = hexColor;
+      isLightCanvasBg = getHexLuminance(hexColor) > 0.55;
+
+      canvasArea.style.backgroundColor = hexColor;
+      if (showCanvasGrid) {
+        const dotColor = isLightCanvasBg ? 'rgba(15, 23, 42, 0.16)' : 'rgba(142, 155, 179, 0.18)';
+        canvasArea.style.backgroundImage = `radial-gradient(${dotColor} 1px, transparent 1px)`;
+      }
+
+      document.querySelectorAll('.bg-swatch').forEach(s => s.classList.remove('active'));
+      if (btnEl) {
+        btnEl.classList.add('active');
+      } else {
+        const match = document.querySelector(`.bg-swatch[data-bg="${hexColor.toLowerCase()}"]`);
+        if (match) match.classList.add('active');
+      }
+
+      const picker = document.getElementById('custom-bg-color');
+      if (picker && /^#[0-9a-f]{6}$/i.test(hexColor)) picker.value = hexColor;
+
+      updateSimulation(false);
+    }
+
+    function toggleCanvasGrid() {
+      showCanvasGrid = !showCanvasGrid;
+      document.getElementById('tog-grid')?.classList.toggle('on', showCanvasGrid);
+      canvasArea.classList.toggle('no-grid', !showCanvasGrid);
+      if (showCanvasGrid) {
+        setCanvasBackground(canvasBgColor);
+      }
+    }
+
+    /* ==========================================================================
+       4. ALTERNÂNCIA ENTRE 2D E 3D
+       ========================================================================== */
+    function setViewDimension(dim) {
+      viewDimension = dim;
+      document.getElementById('btn-view-2d')?.classList.toggle('active', dim === '2d');
+      document.getElementById('btn-view-3d')?.classList.toggle('active', dim === '3d');
+      document.getElementById('controls-3d-bar')?.classList.toggle('visible', dim === '3d');
+
+      if (dim === '3d') {
+        svg.style.display = 'none';
+        canvas3d.style.display = 'block';
+        if (needs3dRebuild) {
+          computeCoherent3DStructure();
+        }
+        document.getElementById('cursor-hint').textContent = '3D: Arraste para girar a molécula · Scroll para zoom · Ângulos VSEPR, conformação de anéis e cargas reais';
+        start3dLoop();
+      } else {
+        canvas3d.style.display = 'none';
+        svg.style.display = 'block';
+        stop3dLoop();
+        setToolMode(toolMode);
+        updateSimulation(false);
+      }
+      updateZoomLabel();
+    }
+
+    function toggle3dAutoSpin() {
+      autoSpin3d = !autoSpin3d;
+      document.getElementById('tog-3d-spin')?.classList.toggle('on', autoSpin3d);
+    }
+
+    function toggle3dSpaceFilling() {
+      spaceFilling3d = !spaceFilling3d;
+      document.getElementById('tog-3d-vdw')?.classList.toggle('on', spaceFilling3d);
+    }
+
+    function toggle3dLabels() {
+      showLabels3d = !showLabels3d;
+      document.getElementById('tog-3d-labels')?.classList.toggle('on', showLabels3d);
+    }
+
+    function reorganizeCurrentView() {
+      if (viewDimension === '3d') {
+        computeCoherent3DStructure(true);
+      } else {
+        autoRelaxLayout();
+      }
+    }
+
+    /* ==========================================================================
+       5. MENUS COLAPSÁVEIS E PALETA DE 118 ELEMENTOS
        ========================================================================== */
     function togglePanelCollapse(panelId, btnId, side) {
       const panel = document.getElementById(panelId);
       const btn = document.getElementById(btnId);
       if (!panel || !btn) return;
       const collapsed = panel.classList.toggle('collapsed');
-      if (side === 'left') {
-        btn.textContent = collapsed ? '▸' : '◂';
-      } else {
-        btn.textContent = collapsed ? '◂' : '▸';
-      }
+      btn.textContent = side === 'left' ? (collapsed ? '▸' : '◂') : (collapsed ? '◂' : '▸');
     }
 
     function renderPalette(filterText = '') {
@@ -1119,6 +1274,7 @@
           selectedElement = sym;
           palette.querySelectorAll('.atom-btn').forEach(b => b.classList.remove('selected'));
           btn.classList.add('selected');
+          if (viewDimension === '3d') setViewDimension('2d');
           if (toolMode !== 'add' && toolMode !== 'color') setToolMode('add');
         });
         palette.appendChild(btn);
@@ -1144,9 +1300,7 @@
         wrap.appendChild(dot);
       });
 
-      picker.oninput = e => safeRun(() => {
-        applyColorToSelectedNode(e.target.value);
-      });
+      picker.oninput = e => safeRun(() => applyColorToSelectedNode(e.target.value));
     }
 
     function applyColorToSelectedNode(hex) {
@@ -1154,7 +1308,7 @@
       const target = nodes.find(n => n.id === selectedNodeId);
       if (!target) return;
       target.customColor = hex;
-      updateSimulation();
+      updateSimulation(false);
     }
 
     function resetSelectedAtomColor() {
@@ -1162,7 +1316,7 @@
       const target = nodes.find(n => n.id === selectedNodeId);
       if (!target) return;
       delete target.customColor;
-      updateSimulation();
+      updateSimulation(false);
     }
 
     function setToolMode(mode) {
@@ -1176,35 +1330,48 @@
       const colorBox = document.getElementById('color-picker-box');
       if (colorBox) colorBox.classList.toggle('visible', mode === 'color');
 
-      const hints = {
-        add: 'Clique em um átomo para anexar o elemento selecionado (ou clique no fundo vazio se não houver átomos)',
-        connect: 'Clique no 1º átomo e depois no 2º átomo já na tela para criar ou reforçar a ligação',
-        color: 'Escolha uma cor e clique em qualquer átomo na tela para colorir',
-        bond: 'Clique sobre uma ligação para alternar entre Simples (1), Dupla (2) e Tripla (3)',
-        move: 'Arraste um átomo para mover ou arraste o fundo vazio para navegar',
-        del: 'Clique em um átomo ou ligação para removê-lo'
-      };
-      document.getElementById('cursor-hint').textContent = hints[mode] || '';
-      svg.style.cursor = mode === 'del' ? 'not-allowed' : mode === 'move' ? 'grab' : 'crosshair';
+      if (viewDimension === '2d') {
+        const hints = {
+          add: 'Clique em um átomo para anexar o elemento selecionado (ou clique no fundo vazio se não houver átomos)',
+          connect: 'Clique no 1º átomo e depois no 2º átomo já na tela para criar ou reforçar a ligação',
+          color: 'Escolha uma cor e clique em qualquer átomo na tela para colorir',
+          bond: 'Clique sobre uma ligação para alternar entre Simples (1), Dupla (2) e Tripla (3)',
+          move: 'Arraste um átomo para mover ou arraste o fundo vazio para navegar',
+          del: 'Clique em um átomo ou ligação para removê-lo'
+        };
+        document.getElementById('cursor-hint').textContent = hints[mode] || '';
+        svg.style.cursor = mode === 'del' ? 'not-allowed' : mode === 'move' ? 'grab' : 'crosshair';
+      }
     }
 
     function toggleLayer(layerName) {
       layersVisible[layerName] = !layersVisible[layerName];
       const map = { lonePairs: 'tog-lone', charges: 'tog-charges', dipoles: 'tog-dipoles' };
       document.getElementById(map[layerName])?.classList.toggle('on', layersVisible[layerName]);
-      updateSimulation();
+      updateSimulation(false);
     }
 
     /* ==========================================================================
-       4. ZOOM E PAN NO CANVAS SVG
+       6. ZOOM E PAN NO CANVAS 2D
        ========================================================================== */
+    function updateZoomLabel() {
+      const lbl = document.getElementById('zoom-label');
+      if (!lbl) return;
+      const z = viewDimension === '3d' ? zoom3d : zoomScale;
+      lbl.textContent = `${Math.round(z * 100)}%`;
+    }
+
     function applyCameraTransform() {
       cameraGroup.setAttribute('transform', `translate(${panX}, ${panY}) scale(${zoomScale})`);
-      const lbl = document.getElementById('zoom-label');
-      if (lbl) lbl.textContent = `${Math.round(zoomScale * 100)}%`;
+      updateZoomLabel();
     }
 
     function changeZoom(delta, clientX = null, clientY = null) {
+      if (viewDimension === '3d') {
+        zoom3d = Math.max(0.35, Math.min(3.2, Number((zoom3d + delta).toFixed(2))));
+        updateZoomLabel();
+        return;
+      }
       const prevScale = zoomScale;
       zoomScale = Math.max(0.4, Math.min(2.8, Number((zoomScale + delta).toFixed(2))));
       if (clientX !== null && clientY !== null) {
@@ -1216,6 +1383,13 @@
     }
 
     function resetView() {
+      if (viewDimension === '3d') {
+        zoom3d = 1.0;
+        rotX3d = -0.35;
+        rotY3d = 0.52;
+        updateZoomLabel();
+        return;
+      }
       zoomScale = 1;
       panX = 0;
       panY = 0;
@@ -1247,17 +1421,18 @@
     }), { passive: false });
 
     /* ==========================================================================
-       5. MANIPULAÇÃO DE ÁTOMOS E LIGAÇÕES (INCLUINDO LIGAR ÁTOMOS EXISTENTES)
+       7. MANIPULAÇÃO DE ÁTOMOS E LIGAÇÕES 2D
        ========================================================================== */
     function addAtomAt(symbol, x, y, connectToId = null, order = 1, shouldUpdate = true) {
       if (!ATOMS_DB[symbol]) return null;
       const id = nextId++;
-      nodes.push({ id, symbol, x, y });
+      nodes.push({ id, symbol, x, y, x3: 0, y3: 0, z3: 0 });
       if (connectToId !== null && nodes.some(n => n.id === connectToId)) {
         bonds.push({ id: nextId++, source: connectToId, target: id, order });
       }
       selectedNodeId = id;
-      if (shouldUpdate) updateSimulation();
+      needs3dRebuild = true;
+      if (shouldUpdate) updateSimulation(true);
       return id;
     }
 
@@ -1271,6 +1446,7 @@
       } else {
         bonds.push({ id: nextId++, source: idA, target: idB, order: 1 });
       }
+      needs3dRebuild = true;
     }
 
     function findFreeAngleAround(node) {
@@ -1316,14 +1492,14 @@
           connectPreview.style.display = 'none';
         }
         selectedNodeId = nodes[0]?.id ?? null;
-        updateSimulation();
+        updateSimulation(true);
         return;
       }
 
       if (toolMode === 'color') {
         const picker = document.getElementById('custom-atom-color');
         node.customColor = picker?.value || '#38bdf8';
-        updateSimulation();
+        updateSimulation(false);
         return;
       }
 
@@ -1341,7 +1517,7 @@
           connectSourceId = null;
           connectPreview.style.display = 'none';
           document.getElementById('cursor-hint').textContent = 'Ligação criada/atualizada! Selecione outro átomo para iniciar nova conexão';
-          updateSimulation();
+          updateSimulation(true);
         }
         return;
       }
@@ -1353,9 +1529,9 @@
         const dist = Math.max(96, rCurrent + rNext + 58);
         const nx = Math.max(-400, Math.min(1200, node.x + Math.cos(angle) * dist));
         const ny = Math.max(-300, Math.min(900, node.y + Math.sin(angle) * dist));
-        addAtomAt(selectedElement, nx, ny, node.id, 1);
+        addAtomAt(selectedElement, nx, ny, node.id, 1, true);
       } else {
-        updateSimulation();
+        updateSimulation(false);
       }
     }
 
@@ -1366,7 +1542,7 @@
       } else {
         bond.order = (bond.order % 3) + 1;
       }
-      updateSimulation();
+      updateSimulation(true);
     }
 
     svg.addEventListener('pointerdown', e => safeRun(() => {
@@ -1390,7 +1566,7 @@
         const pt = clientToWorld(e.clientX, e.clientY);
         node.x = pt.x;
         node.y = pt.y;
-        updateSimulation();
+        updateSimulation(false);
         return;
       }
 
@@ -1413,6 +1589,7 @@
     window.addEventListener('pointerup', () => {
       draggingNodeId = null;
       isPanning = false;
+      isDragging3d = false;
       svg.classList.remove('panning');
     });
 
@@ -1423,11 +1600,11 @@
       connectSourceId = null;
       draggingNodeId = null;
       connectPreview.style.display = 'none';
-      updateSimulation();
+      updateSimulation(true);
     }
 
     /* ==========================================================================
-       6. SALVAMENTO E CARREGAMENTO VIA LOCALSTORAGE
+       8. SALVAMENTO E CARREGAMENTO VIA LOCALSTORAGE
        ========================================================================== */
     function setStorageFeedback(msg, isError = false) {
       const el = document.getElementById('storage-feedback');
@@ -1521,6 +1698,7 @@
           symbol: n.symbol,
           x: Number(n.x) || 400,
           y: Number(n.y) || 280,
+          x3: 0, y3: 0, z3: 0,
           ...(n.customColor ? { customColor: n.customColor } : {})
         }));
 
@@ -1534,17 +1712,13 @@
           order: [1, 2, 3].includes(b.order) ? b.order : 1
         }));
 
-      const maxExistingId = Math.max(
-        1,
-        ...nodes.map(n => n.id),
-        ...bonds.map(b => b.id)
-      );
+      const maxExistingId = Math.max(1, ...nodes.map(n => n.id), ...bonds.map(b => b.id));
       nextId = maxExistingId + 1;
       selectedNodeId = nodes[0]?.id ?? null;
       connectSourceId = null;
       connectPreview.style.display = 'none';
       resetView();
-      updateSimulation();
+      updateSimulation(true);
       setStorageFeedback(`Carregada: "${found.name}"`);
     }
 
@@ -1563,7 +1737,7 @@
     }
 
     /* ==========================================================================
-       7. RELAXAMENTO VSEPR E MOTOR QUÍMICO
+       9. RELAXAMENTO 2D E MOTOR FÍSICO-QUÍMICO 3D (VSEPR ANGULAR + CONFORMAÇÃO 3D)
        ========================================================================== */
     function autoRelaxLayout() {
       if (nodes.length < 2) return;
@@ -1623,9 +1797,731 @@
       });
 
       resetView();
-      updateSimulation();
+      updateSimulation(false);
     }
 
+    /**
+     * Retorna o ângulo de ligação ideal (em radianos) de acordo com o nº estérico e pares livres (VSEPR)
+     */
+    function getIdealVseprAngleRad(ligandsCount, lonePairs) {
+      const steric = ligandsCount + lonePairs;
+      if (steric <= 2) return Math.PI; // Linear 180°
+      if (steric === 3) {
+        return lonePairs === 0 ? (120 * Math.PI) / 180 : (118 * Math.PI) / 180; // Trigonal plana / Angular
+      }
+      if (steric === 4) {
+        if (lonePairs === 0) return (109.47 * Math.PI) / 180; // Tetraédrica exata (CH4, Freons, açúcares sp3)
+        if (lonePairs === 1) return (107.0 * Math.PI) / 180;  // Piramidal trigonal (NH3)
+        return (104.5 * Math.PI) / 180;                        // Angular (H2O)
+      }
+      if (steric === 5) return (105 * Math.PI) / 180;          // Bipiramidal trigonal (média 90°/120°)
+      return (90 * Math.PI) / 180;                             // Octaédrica (90°)
+    }
+
+    /**
+     * Gera vetores unitários VSEPR tridimensionais para N domínios estéricos
+     * (Garantindo que todos os 4 vetores de um centro sp³ formem exatamente 109,47° entre si)
+     */
+    function getVseprDirections3D(stericCount, lonePairs = 0) {
+      if (stericCount <= 1) return [[1, 0, 0]];
+      if (stericCount === 2) {
+        return [[1, 0, 0], [-1, 0, 0]];
+      }
+      if (stericCount === 3) {
+        const deg120 = (2 * Math.PI) / 3;
+        return [
+          [Math.cos(0), Math.sin(0), 0],
+          [Math.cos(deg120), Math.sin(deg120), 0],
+          [Math.cos(2 * deg120), Math.sin(2 * deg120), 0]
+        ];
+      }
+      if (stericCount === 4) {
+        // Tetraedro regular perfeito: vértices do cubo alternado, ângulo arccos(-1/3) = 109,47°
+        const s = 1 / Math.sqrt(3);
+        const dirs = [
+          [ s,  s,  s],
+          [ s, -s, -s],
+          [-s,  s, -s],
+          [-s, -s,  s]
+        ];
+        if (lonePairs === 1) {
+          // Piramidal trigonal (~107°): par livre no vértice 0, os 3 ligantes fecham levemente
+          return dirs.map(([x, y, z], idx) => {
+            if (idx === 0) return [x, y, z];
+            const nx = x - 0.06 * s, ny = y - 0.06 * s, nz = z - 0.06 * s;
+            const len = Math.hypot(nx, ny, nz) || 1;
+            return [nx / len, ny / len, nz / len];
+          });
+        }
+        if (lonePairs >= 2) {
+          // Angular (~104,5°): 2 pares livres nos vértices 0 e 1; ligantes em 2 e 3 com ângulo comprimido
+          const halfAngle = (104.5 * Math.PI / 180) / 2;
+          return [
+            [0, 0.7, 0.714],
+            [0, 0.7, -0.714],
+            [Math.sin(halfAngle), -Math.cos(halfAngle), 0],
+            [-Math.sin(halfAngle), -Math.cos(halfAngle), 0]
+          ];
+        }
+        return dirs;
+      }
+      if (stericCount === 5) {
+        const deg120 = (2 * Math.PI) / 3;
+        return [
+          [Math.cos(0), 0, Math.sin(0)],
+          [Math.cos(deg120), 0, Math.sin(deg120)],
+          [Math.cos(2 * deg120), 0, Math.sin(2 * deg120)],
+          [0, 1, 0],
+          [0, -1, 0]
+        ];
+      }
+      const dirs = [
+        [1, 0, 0], [-1, 0, 0],
+        [0, 1, 0], [0, -1, 0],
+        [0, 0, 1], [0, 0, -1]
+      ];
+      for (let k = 6; k < stericCount; k++) {
+        const phi = Math.acos(1 - 2 * (k + 0.5) / stericCount);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * k;
+        dirs.push([Math.sin(phi) * Math.cos(theta), Math.sin(phi) * Math.sin(theta), Math.cos(phi)]);
+      }
+      return dirs;
+    }
+
+    /**
+     * Rotaciona todos os vetores 3D de um conjunto para alinhar o vetor `fromVec` ao vetor `toVec`
+     */
+    function alignVectorsToDirection(vectors, fromVec, toVec) {
+      const fLen = Math.hypot(fromVec[0], fromVec[1], fromVec[2]) || 1;
+      const tLen = Math.hypot(toVec[0], toVec[1], toVec[2]) || 1;
+      const fx = fromVec[0] / fLen, fy = fromVec[1] / fLen, fz = fromVec[2] / fLen;
+      const tx = toVec[0] / tLen, ty = toVec[1] / tLen, tz = toVec[2] / tLen;
+
+      const dot = Math.max(-1, Math.min(1, fx * tx + fy * ty + fz * tz));
+      if (dot > 0.9999) return vectors.map(v => [...v]);
+      if (dot < -0.9999) {
+        // Rotação de 180° em torno de um eixo perpendicular
+        const perp = Math.abs(fx) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+        const ax = fy * perp[2] - fz * perp[1];
+        const ay = fz * perp[0] - fx * perp[2];
+        const az = fx * perp[1] - fy * perp[0];
+        const aLen = Math.hypot(ax, ay, az) || 1;
+        const ux = ax / aLen, uy = ay / aLen, uz = az / aLen;
+        return vectors.map(([vx, vy, vz]) => {
+          const d = vx * ux + vy * uy + vz * uz;
+          return [2 * d * ux - vx, 2 * d * uy - vy, 2 * d * uz - vz];
+        });
+      }
+
+      // Fórmula de Rodrigues
+      const cx = fy * tz - fz * ty;
+      const cy = fz * tx - fx * tz;
+      const cz = fx * ty - fy * tx;
+      const s = Math.hypot(cx, cy, cz) || 1;
+      const kx = cx / s, ky = cy / s, kz = cz / s;
+      const cosA = dot;
+      const sinA = s;
+
+      return vectors.map(([vx, vy, vz]) => {
+        const kDotV = kx * vx + ky * vy + kz * vz;
+        const crossX = ky * vz - kz * vy;
+        const crossY = kz * vx - kx * vz;
+        const crossZ = kx * vy - ky * vx;
+        return [
+          vx * cosA + crossX * sinA + kx * kDotV * (1 - cosA),
+          vy * cosA + crossY * sinA + ky * kDotV * (1 - cosA),
+          vz * cosA + crossZ * sinA + kz * kDotV * (1 - cosA)
+        ];
+      });
+    }
+
+    /**
+     * Identifica se a molécula possui um sistema aromático / conjugado plano
+     * (ex.: Benzeno, onde todos os átomos do ciclo possuem ligações múltiplas/sp2),
+     * diferenciando de anéis saturados 3D como Glicose e Xilose!
+     */
+    function detectPlanarAromaticRing(adj) {
+      if (bonds.length < nodes.length || nodes.length < 5) return false;
+      const ringCandidates = nodes.filter(n => (adj.get(n.id)?.length || 0) >= 2 && n.symbol !== 'H');
+      if (ringCandidates.length < 5) return false;
+      const sp2Count = ringCandidates.filter(n => {
+        const incident = adj.get(n.id) || [];
+        return incident.some(b => b.order >= 2);
+      }).length;
+      // Só é estritamente plano se a maioria absoluta dos átomos do anel for sp² (aromático/conjugado)
+      return sp2Count >= Math.max(5, Math.ceil(ringCandidates.length * 0.75));
+    }
+
+    /**
+     * Calcula posições 3D coerentes com:
+     * 1) Geometria VSEPR 3D real (rotação exata de Rodrigues + força restauradora angular para tetraedros/pirâmides)
+     * 2) Conformação tridimensional de anéis saturados (cadeira/barco para glicose, xilose, cicloexano)
+     * 3) Raios atômicos reais em pm (comprimento de ligação = soma dos raios escalada)
+     * 4) Repulsão eletrostática (cargas formais e δ+/δ-) + impedimento estérico
+     */
+    function computeCoherent3DStructure(resetCamera = false) {
+      needs3dRebuild = false;
+      if (nodes.length === 0) return;
+
+      const analysis = analyzeMolecule();
+      if (!analysis) return;
+
+      const bondIdealLength3D = (nA, nB, order) => {
+        const rA = ATOMS_DB[nA.symbol]?.atomicRadiusPm ?? 100;
+        const rB = ATOMS_DB[nB.symbol]?.atomicRadiusPm ?? 100;
+        const orderFactor = order === 3 ? 0.84 : order === 2 ? 0.91 : 1.0;
+        return Math.max(66, (rA + rB) * 0.72 * orderFactor + 20);
+      };
+
+      const adj = new Map(nodes.map(n => [n.id, []]));
+      bonds.forEach(b => {
+        adj.get(b.source)?.push({ id: b.target, order: b.order });
+        adj.get(b.target)?.push({ id: b.source, order: b.order });
+      });
+
+      const isPlanarAromatic = detectPlanarAromaticRing(adj);
+
+      // Passo 1: Construção inicial em árvore VSEPR 3D com alinhamento exato (Rodrigues)
+      // Para anéis saturados (ex: glicose, xilose), inicia com ondulação 3D alternada (+Z / -Z)
+      // para quebrar a simetria plana e permitir conformação cadeira/barco natural!
+      const visited = new Set();
+      const placeSubtree = (currNode, parentNode, incomingDir, depth = 0) => {
+        visited.add(currNode.id);
+        const stat = analysis.atomStats.get(currNode.id) || { lonePairs: 0 };
+        const neighbors = (adj.get(currNode.id) || []).filter(nb => !visited.has(nb.id));
+
+        if (neighbors.length === 0) return;
+
+        if (isPlanarAromatic) {
+          neighbors.forEach(nb => {
+            const targetNode = nodes.find(n => n.id === nb.id);
+            if (!targetNode || visited.has(targetNode.id)) return;
+            const dx2 = targetNode.x - currNode.x;
+            const dy2 = targetNode.y - currNode.y;
+            const d2 = Math.hypot(dx2, dy2) || 1;
+            const len3 = bondIdealLength3D(currNode, targetNode, nb.order);
+            targetNode.x3 = currNode.x3 + (dx2 / d2) * len3;
+            targetNode.y3 = currNode.y3 + (dy2 / d2) * len3;
+            targetNode.z3 = 0;
+            placeSubtree(targetNode, currNode, [dx2 / d2, dy2 / d2, 0], depth + 1);
+          });
+          return;
+        }
+
+        const totalLigands = neighbors.length + (parentNode ? 1 : 0);
+        const steric = totalLigands + stat.lonePairs;
+        const baseDirs = getVseprDirections3D(steric, stat.lonePairs);
+
+        let ligandDirs = [];
+        if (parentNode && incomingDir) {
+          const back = [-incomingDir[0], -incomingDir[1], -incomingDir[2]];
+          // Rotaciona todo o conjunto VSEPR para que o vértice 0 coincida exatamente com `back`
+          // Isso preserva 109,47° exatos em cadeias carbônicas e substituintes!
+          const rotated = alignVectorsToDirection(baseDirs, baseDirs[0], back);
+          // Vértice 0 é a ligação com o pai; os próximos `lonePairs` são pares livres; o restante são ligantes
+          ligandDirs = rotated.slice(1 + stat.lonePairs);
+        } else {
+          // Átomo raiz: os primeiros `lonePairs` são pares livres, os seguintes são os ligantes
+          ligandDirs = baseDirs.slice(stat.lonePairs);
+        }
+
+        while (ligandDirs.length < neighbors.length) {
+          const k = ligandDirs.length;
+          ligandDirs.push([Math.cos(k * 2.1), Math.sin(k * 2.1), (k % 2 === 0 ? 0.65 : -0.65)]);
+        }
+
+        neighbors.forEach((nb, idx) => {
+          const targetNode = nodes.find(n => n.id === nb.id);
+          if (!targetNode || visited.has(targetNode.id)) return;
+          const dir = ligandDirs[idx];
+          const norm = Math.hypot(dir[0], dir[1], dir[2]) || 1;
+          const ux = dir[0] / norm, uy = dir[1] / norm, uz = dir[2] / norm;
+          const len3 = bondIdealLength3D(currNode, targetNode, nb.order);
+
+          targetNode.x3 = currNode.x3 + ux * len3;
+          targetNode.y3 = currNode.y3 + uy * len3;
+          targetNode.z3 = currNode.z3 + uz * len3;
+          placeSubtree(targetNode, currNode, [ux, uy, uz], depth + 1);
+        });
+      };
+
+      // Escolher átomo raiz mais conectado (não-H)
+      let root = nodes[0];
+      let maxDeg = -1;
+      nodes.forEach(n => {
+        const deg = adj.get(n.id)?.length || 0;
+        if (deg > maxDeg && n.symbol !== 'H') {
+          maxDeg = deg;
+          root = n;
+        }
+      });
+
+      const orderedStarts = [root, ...nodes.filter(n => n.id !== root.id)];
+      let componentOffsetX = 0;
+      orderedStarts.forEach(n => {
+        if (!visited.has(n.id)) {
+          n.x3 = componentOffsetX;
+          n.y3 = 0;
+          n.z3 = 0;
+          placeSubtree(n, null, null, 0);
+          componentOffsetX += 180;
+        }
+      });
+
+      // Passo 2: Minimização de Energia 3D com:
+      // A) Molas de comprimento atômico (raios pm)
+      // B) Força restauradora angular VSEPR (garante tetraedros de 109,5° em CH4, freons e açúcares)
+      // C) Repulsão eletrostática (cargas δ+/δ- e formais) + volume estérico (van der Waals)
+      const bondedPairs = new Set();
+      bonds.forEach(b => {
+        bondedPairs.add(`${b.source}-${b.target}`);
+        bondedPairs.add(`${b.target}-${b.source}`);
+      });
+
+      const iterations = isPlanarAromatic ? 90 : 260;
+      for (let iter = 0; iter < iterations; iter++) {
+        const cooling = 1 - iter / (iterations + 25);
+        const f3 = new Map(nodes.map(n => [n.id, { fx: 0, fy: 0, fz: 0 }]));
+
+        // A) Forças radiais de ligação (distância = soma dos raios atômicos em pm)
+        bonds.forEach(b => {
+          const a = nodes.find(n => n.id === b.source);
+          const c = nodes.find(n => n.id === b.target);
+          if (!a || !c) return;
+          const dx = c.x3 - a.x3;
+          const dy = c.y3 - a.y3;
+          const dz = c.z3 - a.z3;
+          const d = Math.hypot(dx, dy, dz) || 0.001;
+          const targetD = bondIdealLength3D(a, c, b.order);
+          const force = (d - targetD) * 0.18;
+          const ux = dx / d, uy = dy / d, uz = dz / d;
+          f3.get(a.id).fx += ux * force;
+          f3.get(a.id).fy += uy * force;
+          f3.get(a.id).fz += uz * force;
+          f3.get(c.id).fx -= ux * force;
+          f3.get(c.id).fy -= uy * force;
+          f3.get(c.id).fz -= uz * force;
+        });
+
+        // B) Força restauradora angular VSEPR em torno de cada átomo com >= 2 ligantes
+        // Impede que tetraedros (CH4, Freons, carbonos sp³ da glicose/xilose) se deformem!
+        if (!isPlanarAromatic) {
+          nodes.forEach(center => {
+            const neighList = adj.get(center.id) || [];
+            if (neighList.length < 2) return;
+            const st = analysis.atomStats.get(center.id) || { lonePairs: 0 };
+            const idealTheta = getIdealVseprAngleRad(neighList.length, st.lonePairs);
+            const cosIdeal = Math.cos(idealTheta);
+
+            for (let i = 0; i < neighList.length; i++) {
+              for (let j = i + 1; j < neighList.length; j++) {
+                const nA = nodes.find(n => n.id === neighList[i].id);
+                const nB = nodes.find(n => n.id === neighList[j].id);
+                if (!nA || !nB) continue;
+
+                const vAx = nA.x3 - center.x3, vAy = nA.y3 - center.y3, vAz = nA.z3 - center.z3;
+                const vBx = nB.x3 - center.x3, vBy = nB.y3 - center.y3, vBz = nB.z3 - center.z3;
+                const dA = Math.hypot(vAx, vAy, vAz) || 0.001;
+                const dB = Math.hypot(vBx, vBy, vBz) || 0.001;
+
+                const uAx = vAx / dA, uAy = vAy / dA, uAz = vAz / dA;
+                const uBx = vBx / dB, uBy = vBy / dB, uBz = vBz / dB;
+
+                const cosActual = Math.max(-0.999, Math.min(0.999, uAx * uBx + uAy * uBy + uAz * uBz));
+                // Se cosActual > cosIdeal, o ângulo atual é MENOR que o ideal VSEPR -> empurrar A e B para longe um do outro
+                const angleDiff = cosActual - cosIdeal;
+                const kAngle = 14.0;
+
+                // Componente perpendicular a uA no plano (uA, uB) apontando para longe de uB
+                let pAx = uAx * cosActual - uBx;
+                let pAy = uAy * cosActual - uBy;
+                let pAz = uAz * cosActual - uBz;
+                const pALen = Math.hypot(pAx, pAy, pAz);
+                if (pALen > 0.0001) {
+                  pAx /= pALen; pAy /= pALen; pAz /= pALen;
+                  f3.get(nA.id).fx += pAx * angleDiff * kAngle;
+                  f3.get(nA.id).fy += pAy * angleDiff * kAngle;
+                  f3.get(nA.id).fz += pAz * angleDiff * kAngle;
+                }
+
+                // Componente perpendicular a uB apontando para longe de uA
+                let pBx = uBx * cosActual - uAx;
+                let pBy = uBy * cosActual - uAy;
+                let pBz = uBz * cosActual - uAz;
+                const pBLen = Math.hypot(pBx, pBy, pBz);
+                if (pBLen > 0.0001) {
+                  pBx /= pBLen; pBy /= pBLen; pBz /= pBLen;
+                  f3.get(nB.id).fx += pBx * angleDiff * kAngle;
+                  f3.get(nB.id).fy += pBy * angleDiff * kAngle;
+                  f3.get(nB.id).fz += pBz * angleDiff * kAngle;
+                }
+              }
+            }
+          });
+        }
+
+        // C) Repulsão eletrostática (cargas δ+/δ- e formais) + impedimento estérico (raios atômicos)
+        for (let i = 0; i < nodes.length; i++) {
+          for (let j = i + 1; j < nodes.length; j++) {
+            const a = nodes[i], b = nodes[j];
+            if (bondedPairs.has(`${a.id}-${b.id}`)) continue;
+
+            const dx = b.x3 - a.x3;
+            const dy = b.y3 - a.y3;
+            const dz = b.z3 - a.z3;
+            const d = Math.hypot(dx, dy, dz) || 0.001;
+
+            const stA = analysis.atomStats.get(a.id);
+            const stB = analysis.atomStats.get(b.id);
+            const qA = (stA?.formalCharge || 0) + (stA?.partialCharge || 0);
+            const qB = (stB?.formalCharge || 0) + (stB?.partialCharge || 0);
+
+            const rA = ATOMS_DB[a.symbol]?.atomicRadiusPm ?? 100;
+            const rB = ATOMS_DB[b.symbol]?.atomicRadiusPm ?? 100;
+            const vdwSum = (rA + rB) * 0.72 + 24;
+
+            // Termo estérico suave para evitar colisões sem sobrepor-se aos ângulos VSEPR
+            let repMag = (2400 * (vdwSum / 110)) / (d * d);
+
+            // Termo coulômbico
+            const coulomb = (qA * qB * 1800) / (d * d);
+            if (coulomb > 0) {
+              repMag += coulomb;
+            } else if (d > vdwSum * 1.1) {
+              repMag += coulomb * 0.4;
+            }
+
+            const ux = dx / d, uy = dy / d, uz = dz / d;
+            f3.get(a.id).fx -= ux * repMag;
+            f3.get(a.id).fy -= uy * repMag;
+            f3.get(a.id).fz -= uz * repMag;
+            f3.get(b.id).fx += ux * repMag;
+            f3.get(b.id).fy += uy * repMag;
+            f3.get(b.id).fz += uz * repMag;
+          }
+        }
+
+        nodes.forEach(n => {
+          const f = f3.get(n.id);
+          const maxStep = 7.5 * cooling;
+          n.x3 += Math.max(-maxStep, Math.min(maxStep, f.fx * cooling));
+          n.y3 += Math.max(-maxStep, Math.min(maxStep, f.fy * cooling));
+          if (!isPlanarAromatic) {
+            n.z3 += Math.max(-maxStep, Math.min(maxStep, f.fz * cooling));
+          }
+        });
+      }
+
+      // Centralizar na origem (0, 0, 0)
+      const cx = nodes.reduce((s, n) => s + n.x3, 0) / nodes.length;
+      const cy = nodes.reduce((s, n) => s + n.y3, 0) / nodes.length;
+      const cz = nodes.reduce((s, n) => s + n.z3, 0) / nodes.length;
+      nodes.forEach(n => {
+        n.x3 -= cx;
+        n.y3 -= cy;
+        n.z3 -= cz;
+      });
+
+      if (resetCamera) resetView();
+    }
+
+    /* ==========================================================================
+       10. RENDERIZAÇÃO DO CANVAS 3D (ESFERAS SOMBREADAS, LIGAÇÕES E RÓTULOS)
+       ========================================================================== */
+    function shadeHexColor(hex, factor) {
+      let clean = (hex || '#64748b').replace('#', '').trim();
+      if (clean.length === 3) clean = clean.split('').map(c => c + c).join('');
+      const r = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(0, 2), 16) * factor)));
+      const g = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(2, 4), 16) * factor)));
+      const b = Math.max(0, Math.min(255, Math.round(parseInt(clean.slice(4, 6), 16) * factor)));
+      return `rgb(${r}, ${g}, ${b})`;
+    }
+
+    function projectPoint3D(x, y, z, width, height) {
+      const cosY = Math.cos(rotY3d), sinY = Math.sin(rotY3d);
+      const x1 = x * cosY - z * sinY;
+      const z1 = x * sinY + z * cosY;
+
+      const cosX = Math.cos(rotX3d), sinX = Math.sin(rotX3d);
+      const y2 = y * cosX - z1 * sinX;
+      const z2 = y * sinX + z1 * cosX;
+
+      const fov = 720;
+      const perspective = fov / (fov + z2 + 260);
+      const scale = perspective * zoom3d * 1.25;
+
+      return {
+        sx: width / 2 + x1 * scale,
+        sy: height / 2 + y2 * scale,
+        z: z2,
+        scale
+      };
+    }
+
+    function render3DScene() {
+      if (viewDimension !== '3d') return;
+
+      const rect = canvasArea.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(300, Math.floor(rect.width));
+      const h = Math.max(300, Math.floor(rect.height));
+
+      if (canvas3d.width !== w * dpr || canvas3d.height !== h * dpr) {
+        canvas3d.width = w * dpr;
+        canvas3d.height = h * dpr;
+      }
+
+      ctx3d.save();
+      ctx3d.scale(dpr, dpr);
+      ctx3d.clearRect(0, 0, w, h);
+
+      if (nodes.length === 0) {
+        ctx3d.fillStyle = isLightCanvasBg ? '#475569' : '#94a3b8';
+        ctx3d.font = '600 14px Segoe UI, system-ui, sans-serif';
+        ctx3d.textAlign = 'center';
+        ctx3d.fillText('Molécula vazia — volte ao modo 2D ou escolha um exemplo acima.', w / 2, h / 2);
+        ctx3d.restore();
+        return;
+      }
+
+      if (needs3dRebuild) {
+        computeCoherent3DStructure();
+      }
+
+      if (autoSpin3d && !isDragging3d) {
+        rotY3d += 0.008;
+      }
+
+      const analysis = analyzeMolecule();
+
+      const projectedNodes = nodes.map(n => {
+        const proj = projectPoint3D(n.x3 || 0, n.y3 || 0, n.z3 || 0, w, h);
+        const db = ATOMS_DB[n.symbol];
+        const baseR = spaceFilling3d
+          ? (16 + Math.sqrt(db.atomicRadiusPm) * 2.95)
+          : (11 + Math.sqrt(db.atomicRadiusPm) * 1.55);
+        return {
+          node: n,
+          db,
+          stat: analysis?.atomStats.get(n.id),
+          sx: proj.sx,
+          sy: proj.sy,
+          z: proj.z,
+          scale: proj.scale,
+          radius: baseR * proj.scale
+        };
+      });
+
+      const projMap = new Map(projectedNodes.map(p => [p.node.id, p]));
+      const renderQueue = [];
+
+      projectedNodes.forEach(p => {
+        renderQueue.push({ type: 'atom', z: p.z, data: p });
+      });
+
+      if (!spaceFilling3d) {
+        bonds.forEach(b => {
+          const p1 = projMap.get(b.source);
+          const p2 = projMap.get(b.target);
+          if (!p1 || !p2) return;
+          const avgZ = (p1.z + p2.z) * 0.5;
+          const deltaEN = Math.abs(p1.db.en - p2.db.en);
+          renderQueue.push({
+            type: 'bond',
+            z: avgZ + 0.5,
+            data: { bond: b, p1, p2, isIonic: deltaEN >= 1.7, deltaEN }
+          });
+        });
+      }
+
+      renderQueue.sort((a, b) => b.z - a.z);
+
+      renderQueue.forEach(item => {
+        if (item.type === 'bond') {
+          const { bond, p1, p2, isIonic, deltaEN } = item.data;
+          const dx = p2.sx - p1.sx;
+          const dy = p2.sy - p1.sy;
+          const len = Math.hypot(dx, dy) || 1;
+          const nx = -dy / len;
+          const ny = dx / len;
+
+          const baseBondColor = isIonic
+            ? '#f59e0b'
+            : (isLightCanvasBg ? '#475569' : '#94a3b8');
+
+          const offsets = bond.order === 1 ? [0] : bond.order === 2 ? [-4.2, 4.2] : [-6.5, 0, 6.5];
+          const avgScale = (p1.scale + p2.scale) * 0.5;
+
+          ctx3d.save();
+          if (isIonic) ctx3d.setLineDash([6 * avgScale, 5 * avgScale]);
+
+          offsets.forEach(off => {
+            const ox = nx * off * avgScale;
+            const oy = ny * off * avgScale;
+            const lineW = (bond.order === 1 ? 6.2 : 4.2) * avgScale;
+
+            ctx3d.beginPath();
+            ctx3d.moveTo(p1.sx + ox, p1.sy + oy);
+            ctx3d.lineTo(p2.sx + ox, p2.sy + oy);
+            ctx3d.strokeStyle = baseBondColor;
+            ctx3d.lineWidth = Math.max(2, lineW);
+            ctx3d.lineCap = 'round';
+            ctx3d.stroke();
+
+            if (!isIonic) {
+              ctx3d.beginPath();
+              ctx3d.moveTo(p1.sx + ox - nx * 1.1, p1.sy + oy - ny * 1.1);
+              ctx3d.lineTo(p2.sx + ox - nx * 1.1, p2.sy + oy - ny * 1.1);
+              ctx3d.strokeStyle = isLightCanvasBg ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.28)';
+              ctx3d.lineWidth = Math.max(1, lineW * 0.32);
+              ctx3d.stroke();
+            }
+          });
+
+          if (layersVisible.dipoles && deltaEN >= 0.4) {
+            const [from, to] = p1.db.en < p2.db.en ? [p1, p2] : [p2, p1];
+            const ux = (to.sx - from.sx) / len;
+            const uy = (to.sy - from.sy) / len;
+            const pad = Math.min((from.radius + to.radius) * 0.45, len * 0.3);
+            const sx = from.sx + ux * pad + nx * 12 * avgScale;
+            const sy = from.sy + uy * pad + ny * 12 * avgScale;
+            const ex = to.sx - ux * pad + nx * 12 * avgScale;
+            const ey = to.sy - uy * pad + ny * 12 * avgScale;
+
+            ctx3d.setLineDash([]);
+            ctx3d.beginPath();
+            ctx3d.moveTo(sx, sy);
+            ctx3d.lineTo(ex, ey);
+            ctx3d.strokeStyle = '#0284c7';
+            ctx3d.lineWidth = 2.2 * avgScale;
+            ctx3d.stroke();
+
+            const angle = Math.atan2(ey - sy, ex - sx);
+            const headLen = 8 * avgScale;
+            ctx3d.beginPath();
+            ctx3d.moveTo(ex, ey);
+            ctx3d.lineTo(ex - headLen * Math.cos(angle - 0.45), ey - headLen * Math.sin(angle - 0.45));
+            ctx3d.lineTo(ex - headLen * Math.cos(angle + 0.45), ey - headLen * Math.sin(angle + 0.45));
+            ctx3d.closePath();
+            ctx3d.fillStyle = '#0284c7';
+            ctx3d.fill();
+          }
+
+          ctx3d.restore();
+        } else if (item.type === 'atom') {
+          const { node, db, stat, sx, sy, radius } = item.data;
+          const r = Math.max(6, radius);
+          const baseColor = node.customColor || db.bookColor;
+
+          ctx3d.save();
+          ctx3d.beginPath();
+          ctx3d.arc(sx, sy, r, 0, Math.PI * 2);
+
+          const grad = ctx3d.createRadialGradient(
+            sx - r * 0.34, sy - r * 0.34, r * 0.08,
+            sx, sy, r
+          );
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.28, shadeHexColor(baseColor, 1.18));
+          grad.addColorStop(0.75, baseColor);
+          grad.addColorStop(1, shadeHexColor(baseColor, 0.42));
+
+          ctx3d.fillStyle = grad;
+          ctx3d.shadowColor = isLightCanvasBg ? 'rgba(15,23,42,0.22)' : 'rgba(0,0,0,0.55)';
+          ctx3d.shadowBlur = 10;
+          ctx3d.shadowOffsetY = 4;
+          ctx3d.fill();
+
+          ctx3d.shadowColor = 'transparent';
+          ctx3d.lineWidth = node.id === selectedNodeId ? 2.8 : 1.3;
+          ctx3d.strokeStyle = node.id === selectedNodeId
+            ? '#38bdf8'
+            : (isLightCanvasBg ? 'rgba(15, 23, 42, 0.42)' : 'rgba(255, 255, 255, 0.32)');
+          ctx3d.stroke();
+
+          if (showLabels3d) {
+            ctx3d.fillStyle = getContrastingTextColor(baseColor);
+            const fontSize = Math.max(10, Math.min(18, Math.round(r * 0.54)));
+            ctx3d.font = `800 ${fontSize}px Segoe UI, system-ui, sans-serif`;
+            ctx3d.textAlign = 'center';
+            ctx3d.textBaseline = 'middle';
+            ctx3d.fillText(node.symbol, sx, sy + 0.5);
+          }
+
+          if (layersVisible.charges && stat) {
+            let label = '';
+            let fill = '#fff';
+            if (stat.formalCharge !== 0) {
+              label = stat.formalCharge > 0 ? `+${stat.formalCharge}` : `${stat.formalCharge}`;
+              fill = stat.formalCharge > 0 ? (isLightCanvasBg ? '#1d4ed8' : '#60a5fa') : (isLightCanvasBg ? '#b91c1c' : '#f87171');
+            } else if (Math.abs(stat.partialCharge) >= 0.08) {
+              label = stat.partialCharge > 0 ? 'δ+' : 'δ−';
+              fill = stat.partialCharge > 0 ? (isLightCanvasBg ? '#0369a1' : '#7dd3fc') : (isLightCanvasBg ? '#be123c' : '#fca5a5');
+            }
+            if (label) {
+              ctx3d.font = `800 ${Math.max(10, Math.round(r * 0.42))}px Segoe UI, system-ui, sans-serif`;
+              ctx3d.fillStyle = fill;
+              ctx3d.fillText(label, sx + r * 0.85, sy - r * 0.85);
+            }
+          }
+
+          ctx3d.restore();
+        }
+      });
+
+      ctx3d.save();
+      ctx3d.fillStyle = isLightCanvasBg ? 'rgba(15, 23, 42, 0.72)' : 'rgba(203, 213, 225, 0.75)';
+      ctx3d.font = '600 10.5px Segoe UI, system-ui, sans-serif';
+      ctx3d.textAlign = 'right';
+      ctx3d.fillText('Modelo 3D: Ângulos VSEPR (109,5°/120°/180°), Raios (pm) e Cargas', w - 16, h - 46);
+      ctx3d.restore();
+
+      ctx3d.restore();
+    }
+
+    function start3dLoop() {
+      if (animFrame3d) return;
+      const tick = () => {
+        if (viewDimension !== '3d') {
+          animFrame3d = null;
+          return;
+        }
+        render3DScene();
+        animFrame3d = requestAnimationFrame(tick);
+      };
+      animFrame3d = requestAnimationFrame(tick);
+    }
+
+    function stop3dLoop() {
+      if (animFrame3d) {
+        cancelAnimationFrame(animFrame3d);
+        animFrame3d = null;
+      }
+    }
+
+    canvas3d.addEventListener('pointerdown', e => safeRun(() => {
+      isDragging3d = true;
+      lastMouse3d = { x: e.clientX, y: e.clientY };
+    }));
+
+    canvas3d.addEventListener('pointermove', e => safeRun(() => {
+      if (!isDragging3d) return;
+      const dx = e.clientX - lastMouse3d.x;
+      const dy = e.clientY - lastMouse3d.y;
+      rotY3d += dx * 0.012;
+      rotX3d += dy * 0.012;
+      lastMouse3d = { x: e.clientX, y: e.clientY };
+    }));
+
+    canvas3d.addEventListener('wheel', e => safeRun(() => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.12 : -0.12;
+      changeZoom(delta);
+    }), { passive: false });
+
+    /* ==========================================================================
+       11. MOTOR DE ANÁLISE QUÍMICA
+       ========================================================================== */
     function analyzeMolecule() {
       if (nodes.length === 0) return null;
 
@@ -1889,9 +2785,16 @@
     }
 
     /* ==========================================================================
-       8. RENDERIZAÇÃO DO SVG E DO PAINEL LATERAL
+       12. RENDERIZAÇÃO DO SVG 2D E DO PAINEL LATERAL
        ========================================================================== */
-    function updateSimulation() {
+    function updateSimulation(rebuild3d = true) {
+      if (rebuild3d) {
+        needs3dRebuild = true;
+        if (viewDimension === '3d') {
+          computeCoherent3DStructure();
+        }
+      }
+
       layerDipoles.innerHTML = '';
       layerBonds.innerHTML = '';
       layerLonePairs.innerHTML = '';
@@ -1921,6 +2824,9 @@
         statusEl.textContent = '✓ Camadas de valência estabilizadas';
       }
 
+      const defaultBondStroke = isLightCanvasBg ? '#475569' : '#94a3b8';
+      const defaultAtomBorder = isLightCanvasBg ? 'rgba(15, 23, 42, 0.55)' : 'rgba(255, 255, 255, 0.85)';
+
       analysis.analyzedBonds.forEach(item => {
         const { bond, n1, n2, deltaEN, type } = item;
         const dx = n2.x - n1.x;
@@ -1946,6 +2852,7 @@
           line.setAttribute('y1', n1.y + ny * off);
           line.setAttribute('x2', n2.x + nx * off);
           line.setAttribute('y2', n2.y + ny * off);
+          line.setAttribute('stroke', defaultBondStroke);
           line.setAttribute('stroke-width', bond.order === 1 ? 3.5 : 2.6);
           line.setAttribute('class', 'bond-line' + (type === 'Iônica' ? ' ionic' : ''));
           g.appendChild(line);
@@ -1966,7 +2873,7 @@
           dipLine.setAttribute('y1', from.y + uy * safePad + ny * 13);
           dipLine.setAttribute('x2', to.x - ux * safePad + nx * 13);
           dipLine.setAttribute('y2', to.y - uy * safePad + ny * 13);
-          dipLine.setAttribute('stroke', '#38bdf8');
+          dipLine.setAttribute('stroke', '#0284c7');
           dipLine.setAttribute('stroke-width', '2');
           dipLine.setAttribute('marker-end', 'url(#dipole-arrow)');
           layerDipoles.appendChild(dipLine);
@@ -2026,6 +2933,7 @@
         circle.setAttribute('cy', node.y);
         circle.setAttribute('r', r);
         circle.setAttribute('fill', fillColor);
+        circle.setAttribute('stroke', defaultAtomBorder);
         circle.setAttribute('class', 'atom-circle');
         g.appendChild(circle);
 
@@ -2043,10 +2951,10 @@
           let fill = '#fff';
           if (stat.formalCharge !== 0) {
             label = stat.formalCharge > 0 ? `+${stat.formalCharge}` : `${stat.formalCharge}`;
-            fill = stat.formalCharge > 0 ? '#60a5fa' : '#f87171';
+            fill = stat.formalCharge > 0 ? (isLightCanvasBg ? '#1d4ed8' : '#60a5fa') : (isLightCanvasBg ? '#b91c1c' : '#f87171');
           } else if (Math.abs(stat.partialCharge) >= 0.08) {
             label = stat.partialCharge > 0 ? 'δ+' : 'δ−';
-            fill = stat.partialCharge > 0 ? '#7dd3fc' : '#fca5a5';
+            fill = stat.partialCharge > 0 ? (isLightCanvasBg ? '#0369a1' : '#7dd3fc') : (isLightCanvasBg ? '#be123c' : '#fca5a5');
           }
           if (label) {
             const cText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -2097,7 +3005,7 @@
     }
 
     /* ==========================================================================
-       9. PRESETS E INICIALIZAÇÃO SEGURA
+       13. PRESETS E INICIALIZAÇÃO SEGURA
        ========================================================================== */
     function loadPreset(name) {
       nodes = [];
@@ -2141,6 +3049,39 @@
           bonds.push({ id: nextId++, source: cIds[i], target: cIds[(i + 1) % 6], order: i % 2 === 0 ? 2 : 1 });
           addAtomAt('H', 400 + Math.cos(a) * rH, 280 + Math.sin(a) * rH, cIds[i], 1, false);
         }
+      } else if (name === 'C6H12O6') {
+        // Beta-D-Glicopiranose (anel de 6 membros: C1, C2, C3, C4, C5, O5)
+        const ringR = 88;
+        const ringSyms = ['C', 'C', 'C', 'C', 'C', 'O'];
+        const ringIds = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          ringIds.push(addAtomAt(ringSyms[i], 400 + Math.cos(a) * ringR, 280 + Math.sin(a) * ringR, null, 1, false));
+        }
+        for (let i = 0; i < 6; i++) {
+          bonds.push({ id: nextId++, source: ringIds[i], target: ringIds[(i + 1) % 6], order: 1 });
+        }
+        // Substituintes nos carbonos C1..C4 (H e -OH) e C5 (H e -CH2OH)
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 3 - Math.PI / 6;
+          const cx = 400 + Math.cos(a) * ringR;
+          const cy = 280 + Math.sin(a) * ringR;
+          addAtomAt('H', cx + Math.cos(a - 0.35) * 68, cy + Math.sin(a - 0.35) * 68, ringIds[i], 1, false);
+          const oh = addAtomAt('O', cx + Math.cos(a + 0.35) * 76, cy + Math.sin(a + 0.35) * 76, ringIds[i], 1, false);
+          addAtomAt('H', cx + Math.cos(a + 0.45) * 126, cy + Math.sin(a + 0.45) * 126, oh, 1, false);
+        }
+        // C5 (índice 4): H e grupo -CH2OH
+        const a5 = (4 * Math.PI) / 3 - Math.PI / 6;
+        const c5x = 400 + Math.cos(a5) * ringR;
+        const c5y = 280 + Math.sin(a5) * ringR;
+        addAtomAt('H', c5x + Math.cos(a5 - 0.35) * 68, c5y + Math.sin(a5 - 0.35) * 68, ringIds[4], 1, false);
+        const c6 = addAtomAt('C', c5x + Math.cos(a5 + 0.35) * 82, c5y + Math.sin(a5 + 0.35) * 82, ringIds[4], 1, false);
+        const c6x = c5x + Math.cos(a5 + 0.35) * 82;
+        const c6y = c5y + Math.sin(a5 + 0.35) * 82;
+        addAtomAt('H', c6x - 42, c6y - 45, c6, 1, false);
+        addAtomAt('H', c6x + 42, c6y - 45, c6, 1, false);
+        const o6 = addAtomAt('O', c6x, c6y - 72, c6, 1, false);
+        addAtomAt('H', c6x + 38, c6y - 108, o6, 1, false);
       } else if (name === 'CuSO4') {
         const cu = addAtomAt('Cu', 400, 280, null, 1, false);
         const dirs = [[0, -1], [1, 0], [0, 1], [-1, 0]];
@@ -2153,12 +3094,15 @@
         });
       }
 
-      updateSimulation();
+      updateSimulation(true);
     }
 
     safeRun(() => {
       document.getElementById('atom-search')?.addEventListener('input', e => {
         renderPalette(e.target.value);
+      });
+      document.getElementById('custom-bg-color')?.addEventListener('input', e => {
+        setCanvasBackground(e.target.value);
       });
       renderPalette('');
       initColorSwatches();
