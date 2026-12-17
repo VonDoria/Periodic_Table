@@ -52,7 +52,6 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       min-height: 100vh;
       padding-top: var(--safe-top);
-      padding-bottom: calc(56px + var(--safe-bottom));
       display: flex;
       flex-direction: column;
     }
@@ -75,30 +74,12 @@
       z-index: 30;
     }
 
-    .brand h1 {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .brand span {
-      color: var(--text-muted);
-      font-weight: 400;
-      font-size: 12.5px;
-      background: var(--bg-panel);
-      padding: 2px 8px;
-      border-radius: 99px;
-      border: 1px solid var(--border-subtle);
-    }
-
     #menu {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
       justify-content: flex-end;
+      width: 100%;
     }
 
     #menu button {
@@ -244,13 +225,14 @@
       color: var(--text-muted);
       font-size: clamp(11.5px, 1vw, 13.5px);
       line-height: 1.4;
-      max-width: 520px;
+      max-width: 540px;
+      margin-bottom: 6px;
     }
 
     .controls-row {
       display: flex;
       align-items: center;
-      gap: 3px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -407,10 +389,11 @@
       justify-content: space-between;
       color: #cfd6e6;
       font-size: 11px;
+      gap: 12px;
     }
 
     /* ==========================================================================
-       6. MODAL DE DETALHES DO ELEMENTO (CARTÃO REDESENHADO)
+       6. MODAL DE DETALHES DO ELEMENTO
        ========================================================================== */
     #scrim {
       position: fixed;
@@ -667,15 +650,16 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding-bottom: 10px;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.08);
       color: var(--text-muted);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s;
@@ -831,6 +815,211 @@
     }
 
     /* ==========================================================================
+       6.5 ABA ESPECTRO DE ABSORÇÃO, LUZ & CRISTAL
+       ========================================================================== */
+    .env-toggle-wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 8px 12px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .env-toggle-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #dce4f5;
+    }
+    .env-toggle-title small {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .segmented-ctrl {
+      display: inline-flex;
+      background: rgba(11, 15, 23, 0.7);
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(91, 140, 255, 0.35);
+    }
+
+    /* Barra do Espectro Eletromagnético (UV - Visível - IV) */
+    .spectrum-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+    .spectrum-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+    }
+    .spectrum-bar {
+      position: relative;
+      height: 36px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      /* 100nm..380nm (UV: 20%) | 380nm..750nm (Visível: 20%..46.4%) | 750nm..1500nm (IV: 46.4%..100%) */
+      background: linear-gradient(90deg,
+          #1a1033 0%,
+          #3b1d7a 25.5%,
+          #6d28d9 26%,
+          #3b82f6 32%,
+          #06b6d4 37%,
+          #22c55e 47%,
+          #eab308 57%,
+          #f97316 62%,
+          #ef4444 71.4%,
+          #5c1919 72%,
+          #1f1215 100%
+      );
+    }
+    .spec-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      background: #05070c;
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.9);
+      transform: translateX(-50%);
+      z-index: 2;
+      cursor: help;
+    }
+    .spec-line::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -2px;
+      right: -2px;
+      height: 5px;
+      background: #fff;
+      border-radius: 0 0 2px 2px;
+    }
+    .spec-band-block {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(6, 9, 16, 0.84);
+      border-left: 1.5px dashed rgba(255, 255, 255, 0.65);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.4px;
+    }
+    .spectrum-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .spectrum-note {
+      font-size: 11px;
+      color: #cbd5e1;
+      margin-top: 7px;
+      line-height: 1.4;
+      background: rgba(0, 0, 0, 0.24);
+      padding: 6px 9px;
+      border-radius: 8px;
+    }
+
+    /* Seletor de Transição e Tabela de Camadas / Ondas */
+    .trans-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .trans-controls label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #dce4f5;
+    }
+    .trans-select {
+      background: var(--bg-panel);
+      color: #fff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .wave-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .wave-table th {
+      text-align: left;
+      padding: 6px 8px;
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .wave-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .wave-table tr:last-child td { border-bottom: none; }
+    .wave-table tr:hover td { background: rgba(91, 140, 255, 0.09); }
+    .region-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
        7. ANIMAÇÃO DO MODELO ATÔMICO (PRESERVADA INTEGRALMENTE + DESTAQUE DE CAMADA)
        ========================================================================== */
     .at { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
@@ -874,7 +1063,6 @@
       }
 
       header { padding: 8px 14px; }
-      .brand h1 { font-size: 15px; }
 
       #menu {
         overflow-x: auto;
@@ -909,7 +1097,7 @@
       .el-title-wrap h3 { font-size: 17px; }
       .ab { height: 155px; }
       .card-right { padding: 12px 14px; }
-      .tab-btn { padding: 5px 9px; font-size: 11px; }
+      .tab-btn { padding: 5px 8px; font-size: 10.5px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -949,126 +1137,127 @@
   <script>
     /* ==========================================================================
        1. BASE DE DADOS EM JSON DOS 118 ELEMENTOS QUÍMICOS
+       (Incluindo condutividade elétrica em S/m e 1ª Energia de Ionização em eV)
        ========================================================================== */
     const ELEMENTS = [
-      { z: 1, symbol: "H", name: "Hidrogênio", mass: 1.008, electronegativity: 2.2, radius: 25, density: 0.0000899, meltingPoint: -259, boilingPoint: -253, category: "n" },
-      { z: 2, symbol: "He", name: "Hélio", mass: 4.0026, electronegativity: null, radius: 31, density: 0.000179, meltingPoint: -272, boilingPoint: -269, category: "g" },
-      { z: 3, symbol: "Li", name: "Lítio", mass: 6.94, electronegativity: 0.98, radius: 145, density: 0.534, meltingPoint: 181, boilingPoint: 1342, category: "a" },
-      { z: 4, symbol: "Be", name: "Berílio", mass: 9.0122, electronegativity: 1.57, radius: 105, density: 1.85, meltingPoint: 1287, boilingPoint: 2470, category: "e" },
-      { z: 5, symbol: "B", name: "Boro", mass: 10.81, electronegativity: 2.04, radius: 85, density: 2.34, meltingPoint: 2075, boilingPoint: 4000, category: "s" },
-      { z: 6, symbol: "C", name: "Carbono", mass: 12.011, electronegativity: 2.55, radius: 70, density: 2.27, meltingPoint: 3550, boilingPoint: 4027, category: "n" },
-      { z: 7, symbol: "N", name: "Nitrogênio", mass: 14.007, electronegativity: 3.04, radius: 65, density: 0.00125, meltingPoint: -210, boilingPoint: -196, category: "n" },
-      { z: 8, symbol: "O", name: "Oxigênio", mass: 15.999, electronegativity: 3.44, radius: 60, density: 0.00143, meltingPoint: -218, boilingPoint: -183, category: "n" },
-      { z: 9, symbol: "F", name: "Flúor", mass: 18.998, electronegativity: 3.98, radius: 50, density: 0.0017, meltingPoint: -220, boilingPoint: -188, category: "h" },
-      { z: 10, symbol: "Ne", name: "Neônio", mass: 20.18, electronegativity: null, radius: 38, density: 0.0009, meltingPoint: -249, boilingPoint: -246, category: "g" },
-      { z: 11, symbol: "Na", name: "Sódio", mass: 22.99, electronegativity: 0.93, radius: 180, density: 0.971, meltingPoint: 98, boilingPoint: 883, category: "a" },
-      { z: 12, symbol: "Mg", name: "Magnésio", mass: 24.305, electronegativity: 1.31, radius: 150, density: 1.74, meltingPoint: 650, boilingPoint: 1090, category: "e" },
-      { z: 13, symbol: "Al", name: "Alumínio", mass: 26.982, electronegativity: 1.61, radius: 125, density: 2.7, meltingPoint: 660, boilingPoint: 2519, category: "r" },
-      { z: 14, symbol: "Si", name: "Silício", mass: 28.085, electronegativity: 1.9, radius: 110, density: 2.33, meltingPoint: 1414, boilingPoint: 3265, category: "s" },
-      { z: 15, symbol: "P", name: "Fósforo", mass: 30.974, electronegativity: 2.19, radius: 100, density: 1.82, meltingPoint: 44, boilingPoint: 281, category: "n" },
-      { z: 16, symbol: "S", name: "Enxofre", mass: 32.06, electronegativity: 2.58, radius: 100, density: 2.07, meltingPoint: 115, boilingPoint: 445, category: "n" },
-      { z: 17, symbol: "Cl", name: "Cloro", mass: 35.45, electronegativity: 3.16, radius: 100, density: 0.0032, meltingPoint: -102, boilingPoint: -34, category: "h" },
-      { z: 18, symbol: "Ar", name: "Argônio", mass: 39.948, electronegativity: null, radius: 71, density: 0.00178, meltingPoint: -189, boilingPoint: -186, category: "g" },
-      { z: 19, symbol: "K", name: "Potássio", mass: 39.098, electronegativity: 0.82, radius: 220, density: 0.862, meltingPoint: 64, boilingPoint: 759, category: "a" },
-      { z: 20, symbol: "Ca", name: "Cálcio", mass: 40.078, electronegativity: 1, radius: 180, density: 1.55, meltingPoint: 842, boilingPoint: 1484, category: "e" },
-      { z: 21, symbol: "Sc", name: "Escândio", mass: 44.956, electronegativity: 1.36, radius: 160, density: 2.99, meltingPoint: 1541, boilingPoint: 2836, category: "t" },
-      { z: 22, symbol: "Ti", name: "Titânio", mass: 47.867, electronegativity: 1.54, radius: 140, density: 4.51, meltingPoint: 1668, boilingPoint: 3287, category: "t" },
-      { z: 23, symbol: "V", name: "Vanádio", mass: 50.942, electronegativity: 1.63, radius: 135, density: 6.11, meltingPoint: 1910, boilingPoint: 3407, category: "t" },
-      { z: 24, symbol: "Cr", name: "Cromo", mass: 51.996, electronegativity: 1.66, radius: 140, density: 7.15, meltingPoint: 1907, boilingPoint: 2671, category: "t" },
-      { z: 25, symbol: "Mn", name: "Manganês", mass: 54.938, electronegativity: 1.55, radius: 140, density: 7.44, meltingPoint: 1246, boilingPoint: 2061, category: "t" },
-      { z: 26, symbol: "Fe", name: "Ferro", mass: 55.845, electronegativity: 1.83, radius: 140, density: 7.87, meltingPoint: 1538, boilingPoint: 2861, category: "t" },
-      { z: 27, symbol: "Co", name: "Cobalto", mass: 58.933, electronegativity: 1.88, radius: 135, density: 8.86, meltingPoint: 1495, boilingPoint: 2927, category: "t" },
-      { z: 28, symbol: "Ni", name: "Níquel", mass: 58.693, electronegativity: 1.91, radius: 135, density: 8.91, meltingPoint: 1455, boilingPoint: 2913, category: "t" },
-      { z: 29, symbol: "Cu", name: "Cobre", mass: 63.546, electronegativity: 1.9, radius: 135, density: 8.96, meltingPoint: 1085, boilingPoint: 2562, category: "t" },
-      { z: 30, symbol: "Zn", name: "Zinco", mass: 65.38, electronegativity: 1.65, radius: 135, density: 7.14, meltingPoint: 420, boilingPoint: 907, category: "t" },
-      { z: 31, symbol: "Ga", name: "Gálio", mass: 69.723, electronegativity: 1.81, radius: 130, density: 5.91, meltingPoint: 30, boilingPoint: 2204, category: "r" },
-      { z: 32, symbol: "Ge", name: "Germânio", mass: 72.63, electronegativity: 2.01, radius: 125, density: 5.32, meltingPoint: 938, boilingPoint: 2833, category: "s" },
-      { z: 33, symbol: "As", name: "Arsênio", mass: 74.922, electronegativity: 2.18, radius: 115, density: 5.73, meltingPoint: 817, boilingPoint: 614, category: "s" },
-      { z: 34, symbol: "Se", name: "Selênio", mass: 78.971, electronegativity: 2.55, radius: 115, density: 4.81, meltingPoint: 221, boilingPoint: 685, category: "n" },
-      { z: 35, symbol: "Br", name: "Bromo", mass: 79.904, electronegativity: 2.96, radius: 115, density: 3.12, meltingPoint: -7, boilingPoint: 59, category: "h" },
-      { z: 36, symbol: "Kr", name: "Criptônio", mass: 83.798, electronegativity: 3, radius: 88, density: 0.00375, meltingPoint: -157, boilingPoint: -153, category: "g" },
-      { z: 37, symbol: "Rb", name: "Rubídio", mass: 85.468, electronegativity: 0.82, radius: 235, density: 1.53, meltingPoint: 39, boilingPoint: 688, category: "a" },
-      { z: 38, symbol: "Sr", name: "Estrôncio", mass: 87.62, electronegativity: 0.95, radius: 200, density: 2.64, meltingPoint: 777, boilingPoint: 1377, category: "e" },
-      { z: 39, symbol: "Y", name: "Ítrio", mass: 88.906, electronegativity: 1.22, radius: 180, density: 4.47, meltingPoint: 1526, boilingPoint: 3345, category: "t" },
-      { z: 40, symbol: "Zr", name: "Zircônio", mass: 91.224, electronegativity: 1.33, radius: 155, density: 6.51, meltingPoint: 1855, boilingPoint: 4409, category: "t" },
-      { z: 41, symbol: "Nb", name: "Nióbio", mass: 92.906, electronegativity: 1.6, radius: 145, density: 8.57, meltingPoint: 2477, boilingPoint: 4744, category: "t" },
-      { z: 42, symbol: "Mo", name: "Molibdênio", mass: 95.95, electronegativity: 2.16, radius: 145, density: 10.2, meltingPoint: 2623, boilingPoint: 4639, category: "t" },
-      { z: 43, symbol: "Tc", name: "Tecnécio", mass: 98, electronegativity: 1.9, radius: 135, density: 11, meltingPoint: 2157, boilingPoint: 4265, category: "t" },
-      { z: 44, symbol: "Ru", name: "Rutênio", mass: 101.07, electronegativity: 2.2, radius: 130, density: 12.4, meltingPoint: 2334, boilingPoint: 4150, category: "t" },
-      { z: 45, symbol: "Rh", name: "Ródio", mass: 102.91, electronegativity: 2.28, radius: 135, density: 12.4, meltingPoint: 1964, boilingPoint: 3695, category: "t" },
-      { z: 46, symbol: "Pd", name: "Paládio", mass: 106.42, electronegativity: 2.2, radius: 140, density: 12, meltingPoint: 1555, boilingPoint: 2963, category: "t" },
-      { z: 47, symbol: "Ag", name: "Prata", mass: 107.87, electronegativity: 1.93, radius: 160, density: 10.5, meltingPoint: 962, boilingPoint: 2162, category: "t" },
-      { z: 48, symbol: "Cd", name: "Cádmio", mass: 112.41, electronegativity: 1.69, radius: 155, density: 8.65, meltingPoint: 321, boilingPoint: 767, category: "t" },
-      { z: 49, symbol: "In", name: "Índio", mass: 114.82, electronegativity: 1.78, radius: 155, density: 7.31, meltingPoint: 157, boilingPoint: 2072, category: "r" },
-      { z: 50, symbol: "Sn", name: "Estanho", mass: 118.71, electronegativity: 1.96, radius: 145, density: 7.29, meltingPoint: 232, boilingPoint: 2602, category: "r" },
-      { z: 51, symbol: "Sb", name: "Antimônio", mass: 121.76, electronegativity: 2.05, radius: 145, density: 6.7, meltingPoint: 631, boilingPoint: 1587, category: "s" },
-      { z: 52, symbol: "Te", name: "Telúrio", mass: 127.6, electronegativity: 2.1, radius: 140, density: 6.24, meltingPoint: 450, boilingPoint: 988, category: "s" },
-      { z: 53, symbol: "I", name: "Iodo", mass: 126.9, electronegativity: 2.66, radius: 140, density: 4.93, meltingPoint: 114, boilingPoint: 184, category: "h" },
-      { z: 54, symbol: "Xe", name: "Xenônio", mass: 131.29, electronegativity: 2.6, radius: 108, density: 0.0059, meltingPoint: -112, boilingPoint: -108, category: "g" },
-      { z: 55, symbol: "Cs", name: "Césio", mass: 132.91, electronegativity: 0.79, radius: 260, density: 1.93, meltingPoint: 29, boilingPoint: 671, category: "a" },
-      { z: 56, symbol: "Ba", name: "Bário", mass: 137.33, electronegativity: 0.89, radius: 215, density: 3.51, meltingPoint: 727, boilingPoint: 1845, category: "e" },
-      { z: 57, symbol: "La", name: "Lantânio", mass: 138.91, electronegativity: 1.1, radius: 195, density: 6.16, meltingPoint: 920, boilingPoint: 3464, category: "l" },
-      { z: 58, symbol: "Ce", name: "Cério", mass: 140.12, electronegativity: 1.12, radius: 185, density: 6.77, meltingPoint: 795, boilingPoint: 3443, category: "l" },
-      { z: 59, symbol: "Pr", name: "Praseodímio", mass: 140.91, electronegativity: 1.13, radius: 185, density: 6.77, meltingPoint: 935, boilingPoint: 3520, category: "l" },
-      { z: 60, symbol: "Nd", name: "Neodímio", mass: 144.24, electronegativity: 1.14, radius: 185, density: 7.01, meltingPoint: 1024, boilingPoint: 3074, category: "l" },
-      { z: 61, symbol: "Pm", name: "Promécio", mass: 145, electronegativity: 1.13, radius: 185, density: 7.26, meltingPoint: 1042, boilingPoint: 3000, category: "l" },
-      { z: 62, symbol: "Sm", name: "Samário", mass: 150.36, electronegativity: 1.17, radius: 185, density: 7.52, meltingPoint: 1072, boilingPoint: 1794, category: "l" },
-      { z: 63, symbol: "Eu", name: "Európio", mass: 151.96, electronegativity: 1.2, radius: 185, density: 5.24, meltingPoint: 826, boilingPoint: 1529, category: "l" },
-      { z: 64, symbol: "Gd", name: "Gadolínio", mass: 157.25, electronegativity: 1.2, radius: 180, density: 7.9, meltingPoint: 1312, boilingPoint: 3273, category: "l" },
-      { z: 65, symbol: "Tb", name: "Térbio", mass: 158.93, electronegativity: 1.1, radius: 175, density: 8.23, meltingPoint: 1356, boilingPoint: 3230, category: "l" },
-      { z: 66, symbol: "Dy", name: "Disprósio", mass: 162.5, electronegativity: 1.22, radius: 175, density: 8.55, meltingPoint: 1407, boilingPoint: 2567, category: "l" },
-      { z: 67, symbol: "Ho", name: "Hólmio", mass: 164.93, electronegativity: 1.23, radius: 175, density: 8.8, meltingPoint: 1461, boilingPoint: 2720, category: "l" },
-      { z: 68, symbol: "Er", name: "Érbio", mass: 167.26, electronegativity: 1.24, radius: 175, density: 9.07, meltingPoint: 1529, boilingPoint: 2868, category: "l" },
-      { z: 69, symbol: "Tm", name: "Túlio", mass: 168.93, electronegativity: 1.25, radius: 175, density: 9.32, meltingPoint: 1545, boilingPoint: 1950, category: "l" },
-      { z: 70, symbol: "Yb", name: "Itérbio", mass: 173.05, electronegativity: 1.1, radius: 175, density: 6.9, meltingPoint: 824, boilingPoint: 1196, category: "l" },
-      { z: 71, symbol: "Lu", name: "Lutécio", mass: 174.97, electronegativity: 1.27, radius: 175, density: 9.84, meltingPoint: 1652, boilingPoint: 3402, category: "l" },
-      { z: 72, symbol: "Hf", name: "Háfnio", mass: 178.49, electronegativity: 1.3, radius: 155, density: 13.3, meltingPoint: 2233, boilingPoint: 4603, category: "t" },
-      { z: 73, symbol: "Ta", name: "Tântalo", mass: 180.95, electronegativity: 1.5, radius: 145, density: 16.7, meltingPoint: 3017, boilingPoint: 5458, category: "t" },
-      { z: 74, symbol: "W", name: "Tungstênio", mass: 183.84, electronegativity: 2.36, radius: 135, density: 19.3, meltingPoint: 3422, boilingPoint: 5555, category: "t" },
-      { z: 75, symbol: "Re", name: "Rênio", mass: 186.21, electronegativity: 1.9, radius: 135, density: 21, meltingPoint: 3186, boilingPoint: 5596, category: "t" },
-      { z: 76, symbol: "Os", name: "Ósmio", mass: 190.23, electronegativity: 2.2, radius: 130, density: 22.6, meltingPoint: 3033, boilingPoint: 5012, category: "t" },
-      { z: 77, symbol: "Ir", name: "Irídio", mass: 192.22, electronegativity: 2.2, radius: 135, density: 22.6, meltingPoint: 2446, boilingPoint: 4428, category: "t" },
-      { z: 78, symbol: "Pt", name: "Platina", mass: 195.08, electronegativity: 2.28, radius: 135, density: 21.5, meltingPoint: 1768, boilingPoint: 3825, category: "t" },
-      { z: 79, symbol: "Au", name: "Ouro", mass: 196.97, electronegativity: 2.54, radius: 135, density: 19.3, meltingPoint: 1064, boilingPoint: 2856, category: "t" },
-      { z: 80, symbol: "Hg", name: "Mercúrio", mass: 200.59, electronegativity: 2, radius: 150, density: 13.5, meltingPoint: -39, boilingPoint: 357, category: "t" },
-      { z: 81, symbol: "Tl", name: "Tálio", mass: 204.38, electronegativity: 1.62, radius: 190, density: 11.9, meltingPoint: 304, boilingPoint: 1473, category: "r" },
-      { z: 82, symbol: "Pb", name: "Chumbo", mass: 207.2, electronegativity: 2.33, radius: 180, density: 11.3, meltingPoint: 327, boilingPoint: 1749, category: "r" },
-      { z: 83, symbol: "Bi", name: "Bismuto", mass: 208.98, electronegativity: 2.02, radius: 160, density: 9.78, meltingPoint: 271, boilingPoint: 1564, category: "r" },
-      { z: 84, symbol: "Po", name: "Polônio", mass: 209, electronegativity: 2, radius: 190, density: 9.2, meltingPoint: 254, boilingPoint: 962, category: "r" },
-      { z: 85, symbol: "At", name: "Astato", mass: 210, electronegativity: 2.2, radius: null, density: null, meltingPoint: 302, boilingPoint: 337, category: "h" },
-      { z: 86, symbol: "Rn", name: "Radônio", mass: 222, electronegativity: 2.2, radius: 120, density: 0.00973, meltingPoint: -71, boilingPoint: -62, category: "g" },
-      { z: 87, symbol: "Fr", name: "Frâncio", mass: 223, electronegativity: 0.7, radius: 348, density: null, meltingPoint: 27, boilingPoint: 677, category: "a" },
-      { z: 88, symbol: "Ra", name: "Rádio", mass: 226, electronegativity: 0.9, radius: 215, density: 5.5, meltingPoint: 700, boilingPoint: 1737, category: "e" },
-      { z: 89, symbol: "Ac", name: "Actínio", mass: 227, electronegativity: 1.1, radius: 195, density: 10.1, meltingPoint: 1050, boilingPoint: 3200, category: "c" },
-      { z: 90, symbol: "Th", name: "Tório", mass: 232.04, electronegativity: 1.3, radius: 180, density: 11.7, meltingPoint: 1750, boilingPoint: 4788, category: "c" },
-      { z: 91, symbol: "Pa", name: "Protactínio", mass: 231.04, electronegativity: 1.5, radius: 180, density: 15.4, meltingPoint: 1568, boilingPoint: 4000, category: "c" },
-      { z: 92, symbol: "U", name: "Urânio", mass: 238.03, electronegativity: 1.38, radius: 175, density: 19.1, meltingPoint: 1132, boilingPoint: 4131, category: "c" },
-      { z: 93, symbol: "Np", name: "Netúnio", mass: 237, electronegativity: 1.36, radius: 175, density: 20.5, meltingPoint: 644, boilingPoint: 3900, category: "c" },
-      { z: 94, symbol: "Pu", name: "Plutônio", mass: 244, electronegativity: 1.28, radius: 175, density: 19.8, meltingPoint: 640, boilingPoint: 3228, category: "c" },
-      { z: 95, symbol: "Am", name: "Amerício", mass: 243, electronegativity: 1.13, radius: 175, density: 13.7, meltingPoint: 1176, boilingPoint: 2011, category: "c" },
-      { z: 96, symbol: "Cm", name: "Cúrio", mass: 247, electronegativity: 1.28, radius: null, density: 13.5, meltingPoint: 1345, boilingPoint: 3110, category: "c" },
-      { z: 97, symbol: "Bk", name: "Berquélio", mass: 247, electronegativity: 1.3, radius: null, density: 14.8, meltingPoint: 986, boilingPoint: null, category: "c" },
-      { z: 98, symbol: "Cf", name: "Califórnio", mass: 251, electronegativity: 1.3, radius: null, density: 15.1, meltingPoint: 900, boilingPoint: null, category: "c" },
-      { z: 99, symbol: "Es", name: "Einstênio", mass: 252, electronegativity: 1.3, radius: null, density: 8.84, meltingPoint: 860, boilingPoint: null, category: "c" },
-      { z: 100, symbol: "Fm", name: "Férmio", mass: 257, electronegativity: 1.3, radius: null, density: null, meltingPoint: 1527, boilingPoint: null, category: "c" },
-      { z: 101, symbol: "Md", name: "Mendelévio", mass: 258, electronegativity: 1.3, radius: null, density: null, meltingPoint: 827, boilingPoint: null, category: "c" },
-      { z: 102, symbol: "No", name: "Nobélio", mass: 259, electronegativity: 1.3, radius: null, density: null, meltingPoint: 827, boilingPoint: null, category: "c" },
-      { z: 103, symbol: "Lr", name: "Laurêncio", mass: 266, electronegativity: 1.3, radius: null, density: null, meltingPoint: 1627, boilingPoint: null, category: "c" },
-      { z: 104, symbol: "Rf", name: "Rutherfórdio", mass: 267, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 105, symbol: "Db", name: "Dúbnio", mass: 268, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 106, symbol: "Sg", name: "Seabórgio", mass: 269, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 107, symbol: "Bh", name: "Bóhrio", mass: 270, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 108, symbol: "Hs", name: "Hássio", mass: 277, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 109, symbol: "Mt", name: "Meitnério", mass: 278, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 110, symbol: "Ds", name: "Darmstádio", mass: 281, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 111, symbol: "Rg", name: "Roentgênio", mass: 282, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 112, symbol: "Cn", name: "Copernício", mass: 285, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "t" },
-      { z: 113, symbol: "Nh", name: "Nihônio", mass: 286, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "r" },
-      { z: 114, symbol: "Fl", name: "Fleróvio", mass: 289, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "r" },
-      { z: 115, symbol: "Mc", name: "Moscóvio", mass: 290, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "r" },
-      { z: 116, symbol: "Lv", name: "Livermório", mass: 293, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "r" },
-      { z: 117, symbol: "Ts", name: "Tenesso", mass: 294, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "h" },
-      { z: 118, symbol: "Og", name: "Oganessônio", mass: 294, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, category: "g" }
+      { z: 1, symbol: "H", name: "Hidrogênio", mass: 1.008, electronegativity: 2.2, radius: 25, density: 0.0000899, meltingPoint: -259, boilingPoint: -253, conductivity: 1e-16, ie1: 13.60, bandGap: 10.9, category: "n" },
+      { z: 2, symbol: "He", name: "Hélio", mass: 4.0026, electronegativity: null, radius: 31, density: 0.000179, meltingPoint: -272, boilingPoint: -269, conductivity: 1e-18, ie1: 24.59, bandGap: 19.8, category: "g" },
+      { z: 3, symbol: "Li", name: "Lítio", mass: 6.94, electronegativity: 0.98, radius: 145, density: 0.534, meltingPoint: 181, boilingPoint: 1342, conductivity: 1.08e7, ie1: 5.39, bandGap: 0, category: "a" },
+      { z: 4, symbol: "Be", name: "Berílio", mass: 9.0122, electronegativity: 1.57, radius: 105, density: 1.85, meltingPoint: 1287, boilingPoint: 2470, conductivity: 2.5e7, ie1: 9.32, bandGap: 0, category: "e" },
+      { z: 5, symbol: "B", name: "Boro", mass: 10.81, electronegativity: 2.04, radius: 85, density: 2.34, meltingPoint: 2075, boilingPoint: 4000, conductivity: 1e-4, ie1: 8.30, bandGap: 1.56, category: "s" },
+      { z: 6, symbol: "C", name: "Carbono", mass: 12.011, electronegativity: 2.55, radius: 70, density: 2.27, meltingPoint: 3550, boilingPoint: 4027, conductivity: 1e5, ie1: 11.26, bandGap: 5.47, category: "n" },
+      { z: 7, symbol: "N", name: "Nitrogênio", mass: 14.007, electronegativity: 3.04, radius: 65, density: 0.00125, meltingPoint: -210, boilingPoint: -196, conductivity: 1e-16, ie1: 14.53, bandGap: 9.8, category: "n" },
+      { z: 8, symbol: "O", name: "Oxigênio", mass: 15.999, electronegativity: 3.44, radius: 60, density: 0.00143, meltingPoint: -218, boilingPoint: -183, conductivity: 1e-16, ie1: 13.62, bandGap: 8.5, category: "n" },
+      { z: 9, symbol: "F", name: "Flúor", mass: 18.998, electronegativity: 3.98, radius: 50, density: 0.0017, meltingPoint: -220, boilingPoint: -188, conductivity: 1e-16, ie1: 17.42, bandGap: 11.5, category: "h" },
+      { z: 10, symbol: "Ne", name: "Neônio", mass: 20.18, electronegativity: null, radius: 38, density: 0.0009, meltingPoint: -249, boilingPoint: -246, conductivity: 1e-18, ie1: 21.56, bandGap: 16.7, category: "g" },
+      { z: 11, symbol: "Na", name: "Sódio", mass: 22.99, electronegativity: 0.93, radius: 180, density: 0.971, meltingPoint: 98, boilingPoint: 883, conductivity: 2.1e7, ie1: 5.14, bandGap: 0, category: "a" },
+      { z: 12, symbol: "Mg", name: "Magnésio", mass: 24.305, electronegativity: 1.31, radius: 150, density: 1.74, meltingPoint: 650, boilingPoint: 1090, conductivity: 2.27e7, ie1: 7.65, bandGap: 0, category: "e" },
+      { z: 13, symbol: "Al", name: "Alumínio", mass: 26.982, electronegativity: 1.61, radius: 125, density: 2.7, meltingPoint: 660, boilingPoint: 2519, conductivity: 3.77e7, ie1: 5.99, bandGap: 0, category: "r" },
+      { z: 14, symbol: "Si", name: "Silício", mass: 28.085, electronegativity: 1.9, radius: 110, density: 2.33, meltingPoint: 1414, boilingPoint: 3265, conductivity: 1e-3, ie1: 8.15, bandGap: 1.12, category: "s" },
+      { z: 15, symbol: "P", name: "Fósforo", mass: 30.974, electronegativity: 2.19, radius: 100, density: 1.82, meltingPoint: 44, boilingPoint: 281, conductivity: 1e-9, ie1: 10.49, bandGap: 2.1, category: "n" },
+      { z: 16, symbol: "S", name: "Enxofre", mass: 32.06, electronegativity: 2.58, radius: 100, density: 2.07, meltingPoint: 115, boilingPoint: 445, conductivity: 5e-16, ie1: 10.36, bandGap: 2.6, category: "n" },
+      { z: 17, symbol: "Cl", name: "Cloro", mass: 35.45, electronegativity: 3.16, radius: 100, density: 0.0032, meltingPoint: -102, boilingPoint: -34, conductivity: 1e-14, ie1: 12.97, bandGap: 6.8, category: "h" },
+      { z: 18, symbol: "Ar", name: "Argônio", mass: 39.948, electronegativity: null, radius: 71, density: 0.00178, meltingPoint: -189, boilingPoint: -186, conductivity: 1e-18, ie1: 15.76, bandGap: 12.1, category: "g" },
+      { z: 19, symbol: "K", name: "Potássio", mass: 39.098, electronegativity: 0.82, radius: 220, density: 0.862, meltingPoint: 64, boilingPoint: 759, conductivity: 1.39e7, ie1: 4.34, bandGap: 0, category: "a" },
+      { z: 20, symbol: "Ca", name: "Cálcio", mass: 40.078, electronegativity: 1, radius: 180, density: 1.55, meltingPoint: 842, boilingPoint: 1484, conductivity: 2.98e7, ie1: 6.11, bandGap: 0, category: "e" },
+      { z: 21, symbol: "Sc", name: "Escândio", mass: 44.956, electronegativity: 1.36, radius: 160, density: 2.99, meltingPoint: 1541, boilingPoint: 2836, conductivity: 1.77e6, ie1: 6.56, bandGap: 0, category: "t" },
+      { z: 22, symbol: "Ti", name: "Titânio", mass: 47.867, electronegativity: 1.54, radius: 140, density: 4.51, meltingPoint: 1668, boilingPoint: 3287, conductivity: 2.38e6, ie1: 6.83, bandGap: 0, category: "t" },
+      { z: 23, symbol: "V", name: "Vanádio", mass: 50.942, electronegativity: 1.63, radius: 135, density: 6.11, meltingPoint: 1910, boilingPoint: 3407, conductivity: 5.0e6, ie1: 6.75, bandGap: 0, category: "t" },
+      { z: 24, symbol: "Cr", name: "Cromo", mass: 51.996, electronegativity: 1.66, radius: 140, density: 7.15, meltingPoint: 1907, boilingPoint: 2671, conductivity: 7.74e6, ie1: 6.77, bandGap: 0, category: "t" },
+      { z: 25, symbol: "Mn", name: "Manganês", mass: 54.938, electronegativity: 1.55, radius: 140, density: 7.44, meltingPoint: 1246, boilingPoint: 2061, conductivity: 6.94e5, ie1: 7.43, bandGap: 0, category: "t" },
+      { z: 26, symbol: "Fe", name: "Ferro", mass: 55.845, electronegativity: 1.83, radius: 140, density: 7.87, meltingPoint: 1538, boilingPoint: 2861, conductivity: 1.04e7, ie1: 7.90, bandGap: 0, category: "t" },
+      { z: 27, symbol: "Co", name: "Cobalto", mass: 58.933, electronegativity: 1.88, radius: 135, density: 8.86, meltingPoint: 1495, boilingPoint: 2927, conductivity: 1.72e7, ie1: 7.88, bandGap: 0, category: "t" },
+      { z: 28, symbol: "Ni", name: "Níquel", mass: 58.693, electronegativity: 1.91, radius: 135, density: 8.91, meltingPoint: 1455, boilingPoint: 2913, conductivity: 1.43e7, ie1: 7.64, bandGap: 0, category: "t" },
+      { z: 29, symbol: "Cu", name: "Cobre", mass: 63.546, electronegativity: 1.9, radius: 135, density: 8.96, meltingPoint: 1085, boilingPoint: 2562, conductivity: 5.96e7, ie1: 7.73, bandGap: 0, category: "t" },
+      { z: 30, symbol: "Zn", name: "Zinco", mass: 65.38, electronegativity: 1.65, radius: 135, density: 7.14, meltingPoint: 420, boilingPoint: 907, conductivity: 1.69e7, ie1: 9.39, bandGap: 0, category: "t" },
+      { z: 31, symbol: "Ga", name: "Gálio", mass: 69.723, electronegativity: 1.81, radius: 130, density: 5.91, meltingPoint: 30, boilingPoint: 2204, conductivity: 3.7e6, ie1: 6.00, bandGap: 0, category: "r" },
+      { z: 32, symbol: "Ge", name: "Germânio", mass: 72.63, electronegativity: 2.01, radius: 125, density: 5.32, meltingPoint: 938, boilingPoint: 2833, conductivity: 2.17, ie1: 7.90, bandGap: 0.67, category: "s" },
+      { z: 33, symbol: "As", name: "Arsênio", mass: 74.922, electronegativity: 2.18, radius: 115, density: 5.73, meltingPoint: 817, boilingPoint: 614, conductivity: 3.33e6, ie1: 9.79, bandGap: 0, category: "s" },
+      { z: 34, symbol: "Se", name: "Selênio", mass: 78.971, electronegativity: 2.55, radius: 115, density: 4.81, meltingPoint: 221, boilingPoint: 685, conductivity: 1e-4, ie1: 9.75, bandGap: 1.74, category: "n" },
+      { z: 35, symbol: "Br", name: "Bromo", mass: 79.904, electronegativity: 2.96, radius: 115, density: 3.12, meltingPoint: -7, boilingPoint: 59, conductivity: 1e-10, ie1: 11.81, bandGap: 4.2, category: "h" },
+      { z: 36, symbol: "Kr", name: "Criptônio", mass: 83.798, electronegativity: 3, radius: 88, density: 0.00375, meltingPoint: -157, boilingPoint: -153, conductivity: 1e-18, ie1: 14.00, bandGap: 10.6, category: "g" },
+      { z: 37, symbol: "Rb", name: "Rubídio", mass: 85.468, electronegativity: 0.82, radius: 235, density: 1.53, meltingPoint: 39, boilingPoint: 688, conductivity: 8.33e6, ie1: 4.18, bandGap: 0, category: "a" },
+      { z: 38, symbol: "Sr", name: "Estrôncio", mass: 87.62, electronegativity: 0.95, radius: 200, density: 2.64, meltingPoint: 777, boilingPoint: 1377, conductivity: 7.62e6, ie1: 5.69, bandGap: 0, category: "e" },
+      { z: 39, symbol: "Y", name: "Ítrio", mass: 88.906, electronegativity: 1.22, radius: 180, density: 4.47, meltingPoint: 1526, boilingPoint: 3345, conductivity: 1.66e6, ie1: 6.22, bandGap: 0, category: "t" },
+      { z: 40, symbol: "Zr", name: "Zircônio", mass: 91.224, electronegativity: 1.33, radius: 155, density: 6.51, meltingPoint: 1855, boilingPoint: 4409, conductivity: 2.36e6, ie1: 6.63, bandGap: 0, category: "t" },
+      { z: 41, symbol: "Nb", name: "Nióbio", mass: 92.906, electronegativity: 1.6, radius: 145, density: 8.57, meltingPoint: 2477, boilingPoint: 4744, conductivity: 6.93e6, ie1: 6.76, bandGap: 0, category: "t" },
+      { z: 42, symbol: "Mo", name: "Molibdênio", mass: 95.95, electronegativity: 2.16, radius: 145, density: 10.2, meltingPoint: 2623, boilingPoint: 4639, conductivity: 1.87e7, ie1: 7.09, bandGap: 0, category: "t" },
+      { z: 43, symbol: "Tc", name: "Tecnécio", mass: 98, electronegativity: 1.9, radius: 135, density: 11, meltingPoint: 2157, boilingPoint: 4265, conductivity: 5.0e6, ie1: 7.28, bandGap: 0, category: "t" },
+      { z: 44, symbol: "Ru", name: "Rutênio", mass: 101.07, electronegativity: 2.2, radius: 130, density: 12.4, meltingPoint: 2334, boilingPoint: 4150, conductivity: 1.4e7, ie1: 7.36, bandGap: 0, category: "t" },
+      { z: 45, symbol: "Rh", name: "Ródio", mass: 102.91, electronegativity: 2.28, radius: 135, density: 12.4, meltingPoint: 1964, boilingPoint: 3695, conductivity: 2.11e7, ie1: 7.46, bandGap: 0, category: "t" },
+      { z: 46, symbol: "Pd", name: "Paládio", mass: 106.42, electronegativity: 2.2, radius: 140, density: 12, meltingPoint: 1555, boilingPoint: 2963, conductivity: 9.5e6, ie1: 8.34, bandGap: 0, category: "t" },
+      { z: 47, symbol: "Ag", name: "Prata", mass: 107.87, electronegativity: 1.93, radius: 160, density: 10.5, meltingPoint: 962, boilingPoint: 2162, conductivity: 6.3e7, ie1: 7.58, bandGap: 0, category: "t" },
+      { z: 48, symbol: "Cd", name: "Cádmio", mass: 112.41, electronegativity: 1.69, radius: 155, density: 8.65, meltingPoint: 321, boilingPoint: 767, conductivity: 1.38e7, ie1: 8.99, bandGap: 0, category: "t" },
+      { z: 49, symbol: "In", name: "Índio", mass: 114.82, electronegativity: 1.78, radius: 155, density: 7.31, meltingPoint: 157, boilingPoint: 2072, conductivity: 1.16e7, ie1: 5.79, bandGap: 0, category: "r" },
+      { z: 50, symbol: "Sn", name: "Estanho", mass: 118.71, electronegativity: 1.96, radius: 145, density: 7.29, meltingPoint: 232, boilingPoint: 2602, conductivity: 9.17e6, ie1: 7.34, bandGap: 0.08, category: "r" },
+      { z: 51, symbol: "Sb", name: "Antimônio", mass: 121.76, electronegativity: 2.05, radius: 145, density: 6.7, meltingPoint: 631, boilingPoint: 1587, conductivity: 2.5e6, ie1: 8.61, bandGap: 0, category: "s" },
+      { z: 52, symbol: "Te", name: "Telúrio", mass: 127.6, electronegativity: 2.1, radius: 140, density: 6.24, meltingPoint: 450, boilingPoint: 988, conductivity: 2e2, ie1: 9.01, bandGap: 0.33, category: "s" },
+      { z: 53, symbol: "I", name: "Iodo", mass: 126.9, electronegativity: 2.66, radius: 140, density: 4.93, meltingPoint: 114, boilingPoint: 184, conductivity: 1e-7, ie1: 10.45, bandGap: 1.35, category: "h" },
+      { z: 54, symbol: "Xe", name: "Xenônio", mass: 131.29, electronegativity: 2.6, radius: 108, density: 0.0059, meltingPoint: -112, boilingPoint: -108, conductivity: 1e-18, ie1: 12.13, bandGap: 9.3, category: "g" },
+      { z: 55, symbol: "Cs", name: "Césio", mass: 132.91, electronegativity: 0.79, radius: 260, density: 1.93, meltingPoint: 29, boilingPoint: 671, conductivity: 4.89e6, ie1: 3.89, bandGap: 0, category: "a" },
+      { z: 56, symbol: "Ba", name: "Bário", mass: 137.33, electronegativity: 0.89, radius: 215, density: 3.51, meltingPoint: 727, boilingPoint: 1845, conductivity: 3.0e6, ie1: 5.21, bandGap: 0, category: "e" },
+      { z: 57, symbol: "La", name: "Lantânio", mass: 138.91, electronegativity: 1.1, radius: 195, density: 6.16, meltingPoint: 920, boilingPoint: 3464, conductivity: 1.62e6, ie1: 5.58, bandGap: 0, category: "l" },
+      { z: 58, symbol: "Ce", name: "Cério", mass: 140.12, electronegativity: 1.12, radius: 185, density: 6.77, meltingPoint: 795, boilingPoint: 3443, conductivity: 1.35e6, ie1: 5.54, bandGap: 0, category: "l" },
+      { z: 59, symbol: "Pr", name: "Praseodímio", mass: 140.91, electronegativity: 1.13, radius: 185, density: 6.77, meltingPoint: 935, boilingPoint: 3520, conductivity: 1.48e6, ie1: 5.47, bandGap: 0, category: "l" },
+      { z: 60, symbol: "Nd", name: "Neodímio", mass: 144.24, electronegativity: 1.14, radius: 185, density: 7.01, meltingPoint: 1024, boilingPoint: 3074, conductivity: 1.57e6, ie1: 5.53, bandGap: 0, category: "l" },
+      { z: 61, symbol: "Pm", name: "Promécio", mass: 145, electronegativity: 1.13, radius: 185, density: 7.26, meltingPoint: 1042, boilingPoint: 3000, conductivity: 1.33e6, ie1: 5.58, bandGap: 0, category: "l" },
+      { z: 62, symbol: "Sm", name: "Samário", mass: 150.36, electronegativity: 1.17, radius: 185, density: 7.52, meltingPoint: 1072, boilingPoint: 1794, conductivity: 1.06e6, ie1: 5.64, bandGap: 0, category: "l" },
+      { z: 63, symbol: "Eu", name: "Európio", mass: 151.96, electronegativity: 1.2, radius: 185, density: 5.24, meltingPoint: 826, boilingPoint: 1529, conductivity: 1.12e6, ie1: 5.67, bandGap: 0, category: "l" },
+      { z: 64, symbol: "Gd", name: "Gadolínio", mass: 157.25, electronegativity: 1.2, radius: 180, density: 7.9, meltingPoint: 1312, boilingPoint: 3273, conductivity: 7.63e5, ie1: 6.15, bandGap: 0, category: "l" },
+      { z: 65, symbol: "Tb", name: "Térbio", mass: 158.93, electronegativity: 1.1, radius: 175, density: 8.23, meltingPoint: 1356, boilingPoint: 3230, conductivity: 8.89e5, ie1: 5.86, bandGap: 0, category: "l" },
+      { z: 66, symbol: "Dy", name: "Disprósio", mass: 162.5, electronegativity: 1.22, radius: 175, density: 8.55, meltingPoint: 1407, boilingPoint: 2567, conductivity: 1.08e6, ie1: 5.94, bandGap: 0, category: "l" },
+      { z: 67, symbol: "Ho", name: "Hólmio", mass: 164.93, electronegativity: 1.23, radius: 175, density: 8.8, meltingPoint: 1461, boilingPoint: 2720, conductivity: 1.24e6, ie1: 6.02, bandGap: 0, category: "l" },
+      { z: 68, symbol: "Er", name: "Érbio", mass: 167.26, electronegativity: 1.24, radius: 175, density: 9.07, meltingPoint: 1529, boilingPoint: 2868, conductivity: 1.17e6, ie1: 6.11, bandGap: 0, category: "l" },
+      { z: 69, symbol: "Tm", name: "Túlio", mass: 168.93, electronegativity: 1.25, radius: 175, density: 9.32, meltingPoint: 1545, boilingPoint: 1950, conductivity: 1.5e6, ie1: 6.18, bandGap: 0, category: "l" },
+      { z: 70, symbol: "Yb", name: "Itérbio", mass: 173.05, electronegativity: 1.1, radius: 175, density: 6.9, meltingPoint: 824, boilingPoint: 1196, conductivity: 3.51e6, ie1: 6.25, bandGap: 0, category: "l" },
+      { z: 71, symbol: "Lu", name: "Lutécio", mass: 174.97, electronegativity: 1.27, radius: 175, density: 9.84, meltingPoint: 1652, boilingPoint: 3402, conductivity: 1.85e6, ie1: 5.43, bandGap: 0, category: "l" },
+      { z: 72, symbol: "Hf", name: "Háfnio", mass: 178.49, electronegativity: 1.3, radius: 155, density: 13.3, meltingPoint: 2233, boilingPoint: 4603, conductivity: 3.12e6, ie1: 6.83, bandGap: 0, category: "t" },
+      { z: 73, symbol: "Ta", name: "Tântalo", mass: 180.95, electronegativity: 1.5, radius: 145, density: 16.7, meltingPoint: 3017, boilingPoint: 5458, conductivity: 7.61e6, ie1: 7.55, bandGap: 0, category: "t" },
+      { z: 74, symbol: "W", name: "Tungstênio", mass: 183.84, electronegativity: 2.36, radius: 135, density: 19.3, meltingPoint: 3422, boilingPoint: 5555, conductivity: 1.89e7, ie1: 7.86, bandGap: 0, category: "t" },
+      { z: 75, symbol: "Re", name: "Rênio", mass: 186.21, electronegativity: 1.9, radius: 135, density: 21, meltingPoint: 3186, boilingPoint: 5596, conductivity: 5.42e6, ie1: 7.83, bandGap: 0, category: "t" },
+      { z: 76, symbol: "Os", name: "Ósmio", mass: 190.23, electronegativity: 2.2, radius: 130, density: 22.6, meltingPoint: 3033, boilingPoint: 5012, conductivity: 1.09e7, ie1: 8.44, bandGap: 0, category: "t" },
+      { z: 77, symbol: "Ir", name: "Irídio", mass: 192.22, electronegativity: 2.2, radius: 135, density: 22.6, meltingPoint: 2446, boilingPoint: 4428, conductivity: 1.97e7, ie1: 8.97, bandGap: 0, category: "t" },
+      { z: 78, symbol: "Pt", name: "Platina", mass: 195.08, electronegativity: 2.28, radius: 135, density: 21.5, meltingPoint: 1768, boilingPoint: 3825, conductivity: 9.43e6, ie1: 8.96, bandGap: 0, category: "t" },
+      { z: 79, symbol: "Au", name: "Ouro", mass: 196.97, electronegativity: 2.54, radius: 135, density: 19.3, meltingPoint: 1064, boilingPoint: 2856, conductivity: 4.52e7, ie1: 9.23, bandGap: 0, category: "t" },
+      { z: 80, symbol: "Hg", name: "Mercúrio", mass: 200.59, electronegativity: 2, radius: 150, density: 13.5, meltingPoint: -39, boilingPoint: 357, conductivity: 1.04e6, ie1: 10.44, bandGap: 0, category: "t" },
+      { z: 81, symbol: "Tl", name: "Tálio", mass: 204.38, electronegativity: 1.62, radius: 190, density: 11.9, meltingPoint: 304, boilingPoint: 1473, conductivity: 6.17e6, ie1: 6.11, bandGap: 0, category: "r" },
+      { z: 82, symbol: "Pb", name: "Chumbo", mass: 207.2, electronegativity: 2.33, radius: 180, density: 11.3, meltingPoint: 327, boilingPoint: 1749, conductivity: 4.81e6, ie1: 7.42, bandGap: 0, category: "r" },
+      { z: 83, symbol: "Bi", name: "Bismuto", mass: 208.98, electronegativity: 2.02, radius: 160, density: 9.78, meltingPoint: 271, boilingPoint: 1564, conductivity: 8.67e5, ie1: 7.29, bandGap: 0, category: "r" },
+      { z: 84, symbol: "Po", name: "Polônio", mass: 209, electronegativity: 2, radius: 190, density: 9.2, meltingPoint: 254, boilingPoint: 962, conductivity: 2.3e6, ie1: 8.41, bandGap: 0, category: "r" },
+      { z: 85, symbol: "At", name: "Astato", mass: 210, electronegativity: 2.2, radius: null, density: null, meltingPoint: 302, boilingPoint: 337, conductivity: null, ie1: 9.32, bandGap: 0.7, category: "h" },
+      { z: 86, symbol: "Rn", name: "Radônio", mass: 222, electronegativity: 2.2, radius: 120, density: 0.00973, meltingPoint: -71, boilingPoint: -62, conductivity: 1e-18, ie1: 10.75, bandGap: 8.2, category: "g" },
+      { z: 87, symbol: "Fr", name: "Frâncio", mass: 223, electronegativity: 0.7, radius: 348, density: null, meltingPoint: 27, boilingPoint: 677, conductivity: 3.0e6, ie1: 4.07, bandGap: 0, category: "a" },
+      { z: 88, symbol: "Ra", name: "Rádio", mass: 226, electronegativity: 0.9, radius: 215, density: 5.5, meltingPoint: 700, boilingPoint: 1737, conductivity: 1.0e6, ie1: 5.28, bandGap: 0, category: "e" },
+      { z: 89, symbol: "Ac", name: "Actínio", mass: 227, electronegativity: 1.1, radius: 195, density: 10.1, meltingPoint: 1050, boilingPoint: 3200, conductivity: 1.4e6, ie1: 5.17, bandGap: 0, category: "c" },
+      { z: 90, symbol: "Th", name: "Tório", mass: 232.04, electronegativity: 1.3, radius: 180, density: 11.7, meltingPoint: 1750, boilingPoint: 4788, conductivity: 6.53e6, ie1: 6.31, bandGap: 0, category: "c" },
+      { z: 91, symbol: "Pa", name: "Protactínio", mass: 231.04, electronegativity: 1.5, radius: 180, density: 15.4, meltingPoint: 1568, boilingPoint: 4000, conductivity: 5.58e6, ie1: 5.89, bandGap: 0, category: "c" },
+      { z: 92, symbol: "U", name: "Urânio", mass: 238.03, electronegativity: 1.38, radius: 175, density: 19.1, meltingPoint: 1132, boilingPoint: 4131, conductivity: 3.8e6, ie1: 6.19, bandGap: 0, category: "c" },
+      { z: 93, symbol: "Np", name: "Netúnio", mass: 237, electronegativity: 1.36, radius: 175, density: 20.5, meltingPoint: 644, boilingPoint: 3900, conductivity: 8.22e5, ie1: 6.27, bandGap: 0, category: "c" },
+      { z: 94, symbol: "Pu", name: "Plutônio", mass: 244, electronegativity: 1.28, radius: 175, density: 19.8, meltingPoint: 640, boilingPoint: 3228, conductivity: 6.85e5, ie1: 6.03, bandGap: 0, category: "c" },
+      { z: 95, symbol: "Am", name: "Amerício", mass: 243, electronegativity: 1.13, radius: 175, density: 13.7, meltingPoint: 1176, boilingPoint: 2011, conductivity: 1.45e6, ie1: 5.97, bandGap: 0, category: "c" },
+      { z: 96, symbol: "Cm", name: "Cúrio", mass: 247, electronegativity: 1.28, radius: null, density: 13.5, meltingPoint: 1345, boilingPoint: 3110, conductivity: 8.0e5, ie1: 5.99, bandGap: 0, category: "c" },
+      { z: 97, symbol: "Bk", name: "Berquélio", mass: 247, electronegativity: 1.3, radius: null, density: 14.8, meltingPoint: 986, boilingPoint: null, conductivity: null, ie1: 6.20, bandGap: 0, category: "c" },
+      { z: 98, symbol: "Cf", name: "Califórnio", mass: 251, electronegativity: 1.3, radius: null, density: 15.1, meltingPoint: 900, boilingPoint: null, conductivity: null, ie1: 6.28, bandGap: 0, category: "c" },
+      { z: 99, symbol: "Es", name: "Einstênio", mass: 252, electronegativity: 1.3, radius: null, density: 8.84, meltingPoint: 860, boilingPoint: null, conductivity: null, ie1: 6.42, bandGap: 0, category: "c" },
+      { z: 100, symbol: "Fm", name: "Férmio", mass: 257, electronegativity: 1.3, radius: null, density: null, meltingPoint: 1527, boilingPoint: null, conductivity: null, ie1: 6.50, bandGap: 0, category: "c" },
+      { z: 101, symbol: "Md", name: "Mendelévio", mass: 258, electronegativity: 1.3, radius: null, density: null, meltingPoint: 827, boilingPoint: null, conductivity: null, ie1: 6.58, bandGap: 0, category: "c" },
+      { z: 102, symbol: "No", name: "Nobélio", mass: 259, electronegativity: 1.3, radius: null, density: null, meltingPoint: 827, boilingPoint: null, conductivity: null, ie1: 6.65, bandGap: 0, category: "c" },
+      { z: 103, symbol: "Lr", name: "Laurêncio", mass: 266, electronegativity: 1.3, radius: null, density: null, meltingPoint: 1627, boilingPoint: null, conductivity: null, ie1: 4.96, bandGap: 0, category: "c" },
+      { z: 104, symbol: "Rf", name: "Rutherfórdio", mass: 267, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 6.01, bandGap: 0, category: "t" },
+      { z: 105, symbol: "Db", name: "Dúbnio", mass: 268, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 6.89, bandGap: 0, category: "t" },
+      { z: 106, symbol: "Sg", name: "Seabórgio", mass: 269, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 7.85, bandGap: 0, category: "t" },
+      { z: 107, symbol: "Bh", name: "Bóhrio", mass: 270, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 7.70, bandGap: 0, category: "t" },
+      { z: 108, symbol: "Hs", name: "Hássio", mass: 277, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 7.60, bandGap: 0, category: "t" },
+      { z: 109, symbol: "Mt", name: "Meitnério", mass: 278, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 8.00, bandGap: 0, category: "t" },
+      { z: 110, symbol: "Ds", name: "Darmstádio", mass: 281, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 9.60, bandGap: 0, category: "t" },
+      { z: 111, symbol: "Rg", name: "Roentgênio", mass: 282, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 10.60, bandGap: 0, category: "t" },
+      { z: 112, symbol: "Cn", name: "Copernício", mass: 285, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 11.97, bandGap: 0, category: "t" },
+      { z: 113, symbol: "Nh", name: "Nihônio", mass: 286, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 7.31, bandGap: 0, category: "r" },
+      { z: 114, symbol: "Fl", name: "Fleróvio", mass: 289, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 8.54, bandGap: 0, category: "r" },
+      { z: 115, symbol: "Mc", name: "Moscóvio", mass: 290, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 5.58, bandGap: 0, category: "r" },
+      { z: 116, symbol: "Lv", name: "Livermório", mass: 293, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 6.85, bandGap: 0, category: "r" },
+      { z: 117, symbol: "Ts", name: "Tenesso", mass: 294, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 7.64, bandGap: 0.9, category: "h" },
+      { z: 118, symbol: "Og", name: "Oganessônio", mass: 294, electronegativity: null, radius: null, density: null, meltingPoint: null, boilingPoint: null, conductivity: null, ie1: 8.84, bandGap: 1.5, category: "g" }
     ];
 
     /* ==========================================================================
@@ -1129,9 +1318,10 @@
       cat:               { n: 'Categorias' },
       st:                { n: 'Estado físico' },
       mass:              { n: 'Massa atômica', u: 'u', d: 2 },
-      electronegativity: { n: 'Eletronegatividade', u: 'Pauling', d: 2 },
       radius:            { n: 'Raio atômico', u: 'pm', d: 0, hi: 260 },
       density:           { n: 'Densidade', u: 'g/cm³', log: true, sig: true },
+      conductivity:      { n: 'Condutividade', u: 'S/m', log: true, sci: true },
+      electronegativity: { n: 'Eletronegatividade', u: 'Pauling', d: 2 },
       meltingPoint:      { n: 'Ponto de fusão', u: '°C', d: 0 },
       boilingPoint:      { n: 'Ponto de ebulição', u: '°C', d: 0 }
     };
@@ -1153,12 +1343,24 @@
     const SUBSHELL_CAP = { s: 2, p: 6, d: 10, f: 14 };
 
     /* ==========================================================================
-       3. FUNÇÕES UTILITÁRIAS E QUÍMICAS
+       3. FUNÇÕES UTILITÁRIAS, QUÍMICAS E FÍSICA QUÂNTICA / ÓPTICA
        ========================================================================== */
     const $ = selector => document.querySelector(selector);
 
+    function formatScientific(val) {
+      if (val == null) return '—';
+      if (val >= 0.01 && val < 10000) {
+        return val.toLocaleString('pt-BR', { maximumSignificantDigits: 3 });
+      }
+      const expStr = val.toExponential(1);
+      const [mantissa, exp] = expStr.split('e');
+      const expNum = Number(exp);
+      return `${mantissa.replace('.', ',')}×10${toSuperscript(expNum)}`;
+    }
+
     function formatNum(val, modeCfg = {}) {
       if (val == null) return '—';
+      if (modeCfg.sci) return formatScientific(val);
       const opts = modeCfg.sig
         ? { maximumSignificantDigits: 3 }
         : { maximumFractionDigits: modeCfg.d ?? 2 };
@@ -1188,7 +1390,10 @@
       return shells;
     }
 
-    const toSuperscript = n => String(n).replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    const toSuperscript = n => {
+      const str = String(n);
+      return str.replace('-', '⁻').replace(/\d/g, d => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
+    };
 
     function getConfigText(z) {
       const nobleGases = [86, 54, 36, 18, 10, 2];
@@ -1247,13 +1452,11 @@
       return [period, col];
     }
 
-    // Elementos que expandem ao solidificar (dT_m/dP < 0)
     const ANOMALOUS_MELTING_Z = new Set([14, 31, 32, 51, 83]);
 
     function getPhysicalState(el, tempC, pressureAtm = 1) {
       if (el.meltingPoint == null) return 'u';
 
-      // Hélio não solidifica à pressão ambiente (exige ~25 atm perto de 0 K)
       if (el.z === 2) {
         const heSolidLimitP = 25 + Math.pow(Math.max(0, tempC + 273.15), 1.5) * 18;
         if (pressureAtm >= heSolidLimitP && tempC < -268) return 's';
@@ -1261,7 +1464,6 @@
         return (tempC + 273.15) >= tbK ? 'g' : 'l';
       }
 
-      // Ajuste do ponto de fusão pela relação de Clausius-Clapeyron (dT/dP)
       const meltingSlope = ANOMALOUS_MELTING_Z.has(el.z) ? -0.005 : 0.015;
       const adjustedMeltingC = el.meltingPoint + meltingSlope * (pressureAtm - 1);
 
@@ -1269,14 +1471,12 @@
         return tempC < adjustedMeltingC ? 's' : 'l';
       }
 
-      // Ajuste do ponto de ebulição pela eq. de Clausius-Clapeyron + Regra de Trouton
       const tb1K = Math.max(1, el.boilingPoint + 273.15);
       const denom = 1 - (8.314 / 88) * Math.log(pressureAtm);
       const adjustedBoilingC = denom <= 0.1
         ? Infinity
         : (tb1K / denom) - 273.15;
 
-      // Abaixo do ponto triplo (ebulição <= fusão), ocorre sublimação direta
       if (adjustedBoilingC <= adjustedMeltingC) {
         return tempC < adjustedBoilingC ? 's' : 'g';
       }
@@ -1293,6 +1493,134 @@
       return `${atm.toFixed(3).replace('.', ',')} atm`;
     }
 
+    function getConductivityClass(sigma) {
+      if (sigma == null) return { label: 'Não determinada', color: '#8e9bb3' };
+      if (sigma >= 1e5) return { label: 'Condutor Metálico / Semimetal', color: '#38d060' };
+      if (sigma >= 1e-6) return { label: 'Semicondutor', color: '#facc15' };
+      return { label: 'Isolante Elétrico', color: '#5b9af0' };
+    }
+
+    /* ==========================================================================
+       3.5 MODELO DIDÁTICO DE ENERGIA DAS CAMADAS, ESPECTRO E CRISTAL
+       ========================================================================== */
+    const HC_EV_NM = 1239.84; // h*c em eV·nm
+
+    // Calcula energias de ligação (eV) para cada camada n=1..7 (modelo de blindagem de Slater calibrado pela 1ª EI)
+    function getAtomicEnergyModel(el) {
+      const sh = getShells(el.z);
+      const maxOccupiedN = sh.length;
+      const ie1 = el.ie1 || 7.0;
+
+      // Calcula carga nuclear efetiva aproximada por camada
+      const levels = [];
+      for (let idx = 0; idx < 7; idx++) {
+        const n = idx + 1;
+        const count = sh[idx] || 0;
+        let energyEv; // valor positivo representando energia de ligação |E_n|
+
+        if (n === maxOccupiedN) {
+          energyEv = ie1;
+        } else if (n < maxOccupiedN) {
+          // Camadas internas: blindagem parcial pelos elétrons mais internos
+          let innerElectrons = 0;
+          for (let j = 0; j < idx; j++) innerElectrons += (sh[j] || 0);
+          const sameShell = Math.max(0, count - 1);
+          const sigmaSlater = innerElectrons * 0.85 + sameShell * 0.35;
+          const zEff = Math.max(1, el.z - sigmaSlater);
+          const rawBinding = 13.6 * Math.pow(zEff / n, 2);
+          // Garante monotonicidade energética com a camada de valência
+          energyEv = Math.max(ie1 * Math.pow(maxOccupiedN / n, 1.8), rawBinding);
+        } else {
+          // Camadas excitadas vazias (n > camada de valência): estados de Rydberg
+          const nEffValence = Math.sqrt(13.6 / ie1);
+          const deltaN = n - maxOccupiedN;
+          const nEffExcited = nEffValence + deltaN;
+          energyEv = 13.6 / Math.pow(nEffExcited, 2);
+        }
+
+        const bindingWavelengthNm = HC_EV_NM / energyEv;
+        levels.push({
+          idx,
+          n,
+          letter: SHELL_INFO[idx].letter,
+          electrons: count,
+          occupied: count > 0,
+          energyEv,
+          bindingWavelengthNm
+        });
+      }
+
+      return { levels, maxOccupiedN, ie1 };
+    }
+
+    function getLightRegion(nm) {
+      if (nm < 10) return { name: 'Raios X', bg: 'rgba(168, 85, 247, 0.25)', fg: '#e9d5ff' };
+      if (nm < 380) return { name: 'Ultravioleta (UV)', bg: 'rgba(139, 92, 246, 0.25)', fg: '#ddd6fe' };
+      if (nm < 450) return { name: 'Visível · Violeta', bg: 'rgba(124, 58, 237, 0.35)', fg: '#ede9fe' };
+      if (nm < 495) return { name: 'Visível · Azul', bg: 'rgba(59, 130, 246, 0.35)', fg: '#dbeafe' };
+      if (nm < 570) return { name: 'Visível · Verde', bg: 'rgba(34, 197, 94, 0.35)', fg: '#dcfce7' };
+      if (nm < 590) return { name: 'Visível · Amarelo', bg: 'rgba(234, 179, 8, 0.35)', fg: '#fef9c3' };
+      if (nm < 620) return { name: 'Visível · Laranja', bg: 'rgba(249, 115, 22, 0.35)', fg: '#ffedd5' };
+      if (nm <= 750) return { name: 'Visível · Vermelho', bg: 'rgba(239, 68, 68, 0.35)', fg: '#fee2e2' };
+      return { name: 'Infravermelho (IV)', bg: 'rgba(244, 63, 94, 0.2)', fg: '#fecdd3' };
+    }
+
+    // Mapeia comprimento de onda (100nm..1500nm) para porcentagem (0..100%) na barra espectral
+    function wavelengthToBarPercent(nm) {
+      if (nm <= 100) return 0;
+      if (nm <= 380) return ((nm - 100) / (380 - 100)) * 25;
+      if (nm <= 550) return 25 + ((nm - 380) / (550 - 380)) * 25;
+      if (nm <= 750) return 50 + ((nm - 550) / (750 - 550)) * 25;
+      if (nm <= 1500) return 75 + ((nm - 750) / (1500 - 750)) * 25;
+      return 100;
+    }     
+
+    // Gera todas as transições possíveis a partir de uma camada de origem
+    function getTransitionsFromShell(el, fromIdx, isCrystal) {
+      const model = getAtomicEnergyModel(el);
+      const origin = model.levels[fromIdx];
+      const transitions = [];
+
+      // Em cristal, os níveis se alargam em bandas de energia (reduzindo a energia mínima de excitação)
+      const bandBroadeningFactor = isCrystal ? 0.65 : 1.0;
+
+      for (let toIdx = fromIdx + 1; toIdx < 7; toIdx++) {
+        const target = model.levels[toIdx];
+        let deltaE = Math.max(0.05, (origin.energyEv - target.energyEv) * bandBroadeningFactor);
+
+        // Se for transição da valência para condução no cristal, usa o Band Gap real
+        if (isCrystal && fromIdx === model.maxOccupiedN - 1 && toIdx === model.maxOccupiedN) {
+          deltaE = el.bandGap > 0 ? el.bandGap : 0.02;
+        }
+
+        const lambdaNm = HC_EV_NM / deltaE;
+        transitions.push({
+          type: 'excitation',
+          label: `${origin.letter} (n=${origin.n}) → ${target.letter} (n=${target.n})`,
+          sublabel: isCrystal && fromIdx === model.maxOccupiedN - 1 && toIdx === model.maxOccupiedN
+            ? (el.bandGap === 0 ? 'Banda de Valência → Condução (Sobreposição)' : 'Salto pelo Band Gap (BV → BC)')
+            : (target.occupied ? 'Subnível parcialmente livre' : 'Nível excitado'),
+          deltaE,
+          lambdaNm,
+          region: getLightRegion(lambdaNm)
+        });
+      }
+
+      // Ionização / Fotoemissão (ejeção do elétron do átomo ou efeito fotoelétrico no cristal)
+      const ionEnergy = isCrystal ? origin.energyEv * 0.78 : origin.energyEv;
+      const ionLambda = HC_EV_NM / ionEnergy;
+      transitions.push({
+        type: 'ionization',
+        label: `${origin.letter} (n=${origin.n}) → ∞ (${isCrystal ? 'Fotoemissão' : 'Ionização'})`,
+        sublabel: isCrystal ? 'Função trabalho / Ejeção do cristal' : 'Remoção total do elétron',
+        deltaE: ionEnergy,
+        lambdaNm: ionLambda,
+        region: getLightRegion(ionLambda)
+      });
+
+      return transitions;
+    }
+
     /* ==========================================================================
        4. ESTADO DA APLICAÇÃO E CONSTRUÇÃO DA INTERFACE
        ========================================================================== */
@@ -1306,6 +1634,8 @@
     let activeCardZ = null;
     let isCardOpen = false;
     let activeTab = 'overview';
+    let spectrumEnv = 'isolated'; // 'isolated' ou 'crystal'
+    let selectedOriginShellIdx = null;
 
     tb.insertAdjacentHTML('beforeend', `
       <div id="info">
@@ -1365,7 +1695,7 @@
     });
 
     const propertyRanges = {};
-    ['mass', 'electronegativity', 'radius', 'density', 'meltingPoint', 'boilingPoint'].forEach(key => {
+    ['conductivity', 'mass', 'electronegativity', 'radius', 'density', 'meltingPoint', 'boilingPoint'].forEach(key => {
       const vals = ELEMENTS.map(e => e[key]).filter(v => v != null);
       const cfg = MODES[key];
       propertyRanges[key] = [Math.min(...vals), cfg.hi || Math.max(...vals)];
@@ -1418,9 +1748,11 @@
 
       $('#mt').textContent = modeCfg.n;
       if (currentMode === 'cat') {
-        $('#md').textContent = 'Classificação por família química. Clique em um elemento para ver seu modelo atômico ou filtre pela legenda.';
+        $('#md').textContent = 'Classificação por família química. Clique em um elemento para explorar camadas eletrônicas e espectro de luz.';
       } else if (currentMode === 'st') {
         $('#md').textContent = `Estado físico da matéria a ${currentTemp} °C (${currentTemp + 273} K) e ${formatPressure(currentPressure)}. Arraste os controles para simular.`;
+      } else if (currentMode === 'conductivity') {
+        $('#md').textContent = 'Condutividade elétrica (S/m) — escala logarítmica de isolantes (azul) a semicondutores e metais condutores (vermelho).';
       } else {
         $('#md').textContent = `${modeCfg.n} (${modeCfg.u}) — escala visual do menor valor (azul) ao maior valor (vermelho).`;
       }
@@ -1444,6 +1776,11 @@
             <span>${modeCfg.hi ? '≥ ' : ''}${formatNum(propertyRanges[currentMode][1], modeCfg)} ${modeCfg.u}</span>
           </div>
           ${modeCfg.log ? '<div class="li">Escala logarítmica</div>' : ''}
+          ${currentMode === 'conductivity' ? `
+            <div class="li"><u style="background:${gradientColor(0.95)}"></u>Metais (≥ 10⁵ S/m)</div>
+            <div class="li"><u style="background:${gradientColor(0.55)}"></u>Semicondutores (10⁻⁶ a 10² S/m)</div>
+            <div class="li"><u style="background:${gradientColor(0.05)}"></u>Isolantes (≤ 10⁻⁷ S/m)</div>
+          ` : ''}
           <div class="li"><u style="background:#232a3a"></u>Sem dados experimentais</div>
         `;
       }
@@ -1541,7 +1878,7 @@
     };
 
     /* ==========================================================================
-       6. RENDERIZAÇÃO DO ÁTOMO ANIMADO (LÓGICA ORIGINAL PRESERVADA)
+       6. RENDERIZAÇÃO DO ÁTOMO ANIMADO
        ========================================================================== */
     function renderAtomAnimation(container, el) {
       const sh = getShells(el.z);
@@ -1572,7 +1909,7 @@
     }
 
     /* ==========================================================================
-       7. MODAL DE DETALHES DO ELEMENTO (CARTÃO COMPLETO)
+       7. MODAL DE DETALHES DO ELEMENTO (CARTÃO COMPLETO + ESPECTRO & LUZ)
        ========================================================================== */
     const card = $('#card');
     const cardInner = $('#ci');
@@ -1599,8 +1936,8 @@
       const availH = isPortraitMobile ? window.innerWidth : window.innerHeight;
 
       const margin = mobile ? 10 : 20;
-      const maxW = mobile ? availW - margin * 2 : Math.min(availW - margin * 2, 920);
-      const maxH = mobile ? availH - margin * 2 : Math.min(availH - margin * 2, 575);
+      const maxW = mobile ? availW - margin * 2 : Math.min(availW - margin * 2, 950);
+      const maxH = mobile ? availH - margin * 2 : Math.min(availH - margin * 2, 600);
 
       const W = Math.max(300, maxW);
       const H = Math.max(250, maxH);
@@ -1621,6 +1958,180 @@
       if (ring) ring.classList.toggle('highlight', active);
     }
 
+    function renderSpectrumPanelContent(el) {
+      const sh = getShells(el.z);
+      const model = getAtomicEnergyModel(el);
+      const isCrystal = spectrumEnv === 'crystal';
+
+      // Garante que a camada selecionada esteja entre as camadas ocupadas do elemento
+      if (selectedOriginShellIdx == null || selectedOriginShellIdx >= sh.length) {
+        selectedOriginShellIdx = sh.length - 1;
+      }
+
+      const transitions = getTransitionsFromShell(el, selectedOriginShellIdx, isCrystal);
+
+      // Construção dos marcadores na barra espectral
+      let spectrumMarksHTML = '';
+      let explanationText = '';
+
+      if (!isCrystal) {
+        // ÁTOMO ISOLADO: linhas discretas de absorção de todas as camadas ocupadas
+        const allLines = [];
+        for (let s = 0; s < sh.length; s++) {
+          const tList = getTransitionsFromShell(el, s, false);
+          tList.forEach(t => {
+            if (t.lambdaNm >= 90 && t.lambdaNm <= 1550) {
+              allLines.push({ ...t, isSelectedOrigin: s === selectedOriginShellIdx });
+            }
+          });
+        }
+
+        spectrumMarksHTML = allLines.map(line => {
+          const pct = wavelengthToBarPercent(line.lambdaNm).toFixed(2);
+          const opacity = line.isSelectedOrigin ? '1' : '0.45';
+          const width = line.isSelectedOrigin ? '3px' : '1.5px';
+          return `<div class="spec-line" style="left:${pct}%;opacity:${opacity};width:${width}" title="${line.label}: ${formatNum(line.lambdaNm, { d: 1 })} nm (${formatNum(line.deltaE, { d: 2 })} eV)"></div>`;
+        }).join('');
+
+        explanationText = `<strong>Átomo Isolado (Estado Gasoso):</strong> Os elétrons ocupam orbitais com energias estritamente quantizadas. O átomo absorve apenas fótons cujo comprimento de onda corresponde exatamente à diferença de energia ($\Delta E = h \cdot c / \lambda$) entre camadas, gerando <strong>linhas escuras discretas</strong> no espectro.`;
+      } else {
+        // CRISTAL: formação de bandas de energia (Valência e Condução)
+        const eg = el.bandGap ?? 0;
+        if (eg === 0) {
+          spectrumMarksHTML = `<div class="spec-band-block" style="left:0%;width:100%;background:rgba(15,23,42,0.55)">BANDA CONTÍNUA (MAR DE ELÉTRONS LIVRES · E<sub>g</sub> = 0 eV)</div>`;
+          explanationText = `<strong>Cristal Metálico (E<sub>g</sub> = 0 eV):</strong> Os orbitais de valência se sobrepõem formando uma banda parcialmente preenchida. Os elétrons absorvem fótons de praticamente qualquer comprimento de onda e os reemitem imediatamente, causando o <strong>brilho metálico</strong> e a alta <strong>condutividade elétrica</strong>.`;
+        } else {
+          const cutoffNm = HC_EV_NM / eg;
+          const cutoffPct = Math.min(100, Math.max(0, wavelengthToBarPercent(cutoffNm)));
+          spectrumMarksHTML = `<div class="spec-band-block" style="left:0%;width:${cutoffPct.toFixed(1)}%">ABSORÇÃO CONTÍNUA (λ ≤ ${formatNum(cutoffNm, { d: 0 })} nm)</div>`;
+          const opticalBehavior = eg > 3.26
+            ? `Como E<sub>g</sub> = ${formatNum(eg, { d: 2 })} eV (> 3,26 eV), a luz visível não tem energia suficiente para excitar elétrons: o cristal tende a ser <strong>transparente e isolante</strong>.`
+            : `Com E<sub>g</sub> = ${formatNum(eg, { d: 2 })} eV, o cristal absorve luz de comprimento de onda menor que <strong>${formatNum(cutoffNm, { d: 0 })} nm</strong>, comportando-se como <strong>semicondutor</strong>.`;
+          explanationText = `<strong>Cristal com Band Gap (E<sub>g</sub> = ${formatNum(eg, { d: 2 })} eV):</strong> A interação entre átomos vizinhos alarga os níveis discretos em <em>Banda de Valência</em> e <em>Banda de Condução</em>. ${opticalBehavior}`;
+        }
+      }
+
+      // Opções do seletor de camada de origem
+      const originOptionsHTML = sh.map((count, idx) => {
+        const info = SHELL_INFO[idx];
+        const lvl = model.levels[idx];
+        return `<option value="${idx}" ${idx === selectedOriginShellIdx ? 'selected' : ''}>Camada ${info.letter} (n=${info.n}) · ${count} e⁻ · Ligação: ${formatNum(lvl.energyEv, { d: 2 })} eV</option>`;
+      }).join('');
+
+      // Linhas da tabela de transições a partir da camada escolhida
+      const transitionRowsHTML = transitions.map(t => `
+        <tr>
+          <td>
+            <strong>${t.label}</strong>
+            <div style="font-size:9.5px;color:var(--text-muted)">${t.sublabel}</div>
+          </td>
+          <td><strong>${formatNum(t.deltaE, { d: 2 })} eV</strong></td>
+          <td>${formatNum(t.lambdaNm, { d: 1 })} nm</td>
+          <td><span class="region-badge" style="background:${t.region.bg};color:${t.region.fg}">${t.region.name}</span></td>
+        </tr>
+      `).join('');
+
+      // Resumo de comprimento de onda e energia de cada camada ocupada
+      const shellWaveRowsHTML = model.levels.filter(l => l.occupied).map(l => {
+        const reg = getLightRegion(l.bindingWavelengthNm);
+        return `
+          <tr>
+            <td><strong>Camada ${l.letter}</strong> (n = ${l.n})</td>
+            <td>${l.electrons} e⁻</td>
+            <td>${formatNum(l.energyEv, { d: 2 })} eV</td>
+            <td>${formatNum(l.bindingWavelengthNm, { d: 1 })} nm <span style="color:var(--text-muted);font-size:9.5px">(${reg.name})</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      return `
+        <div class="env-toggle-wrap">
+          <div class="env-toggle-title">
+            Ambiente Atômico
+            <small>${isCrystal ? 'Rede cristalina com átomos semelhantes' : 'Átomo livre sem interação vizinha'}</small>
+          </div>
+          <div class="segmented-ctrl" role="group" aria-label="Ambiente atômico">
+            <button class="seg-btn ${!isCrystal ? 'active' : ''}" data-env="isolated">Átomo Isolado</button>
+            <button class="seg-btn ${isCrystal ? 'active' : ''}" data-env="crystal">Em Cristal (Sólido)</button>
+          </div>
+        </div>
+
+        <div class="spectrum-card">
+          <div class="spectrum-header">
+            <span>Espectro de Absorção Óptica</span>
+            <span>100 nm (UV) — Visível — 1500 nm (IV)</span>
+          </div>
+          <div class="spectrum-bar" title="Linhas/bandas escuras indicam absorção de fótons">
+            ${spectrumMarksHTML}
+          </div>
+          <div class="spectrum-scale">
+            <span>100 nm (UV)</span>
+            <span>380 nm</span>
+            <span>550 nm (Verde)</span>
+            <span>750 nm</span>
+            <span>1500 nm (IV)</span>
+          </div>
+          <div class="spectrum-note">${explanationText}</div>
+        </div>
+
+        <div class="prop-box wide" style="margin-bottom:10px;">
+          <div class="trans-controls">
+            <label for="origin-shell-select">Saltos Quânticos a partir da camada:</label>
+            <select id="origin-shell-select" class="trans-select">${originOptionsHTML}</select>
+          </div>
+          <table class="wave-table">
+            <thead>
+              <tr>
+                <th>Transição Eletrônica</th>
+                <th>Energia (ΔE)</th>
+                <th>Comp. Onda (λ)</th>
+                <th>Faixa Espectral</th>
+              </tr>
+            </thead>
+            <tbody>${transitionRowsHTML}</tbody>
+          </table>
+        </div>
+
+        <div class="prop-box wide">
+          <small style="margin-bottom:6px;">Energia de Ligação & Comprimento de Onda Limite por Camada Ocupada</small>
+          <table class="wave-table">
+            <thead>
+              <tr>
+                <th>Camada</th>
+                <th>Elétrons</th>
+                <th>Energia de Ligação</th>
+                <th>λ Limite (Fóton)</th>
+              </tr>
+            </thead>
+            <tbody>${shellWaveRowsHTML}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function bindSpectrumEvents(el) {
+      const panel = cardInner.querySelector('#panel-spectrum');
+      if (!panel) return;
+
+      panel.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.onclick = () => {
+          spectrumEnv = btn.dataset.env;
+          panel.innerHTML = renderSpectrumPanelContent(el);
+          bindSpectrumEvents(el);
+        };
+      });
+
+      const select = panel.querySelector('#origin-shell-select');
+      if (select) {
+        select.onchange = e => {
+          selectedOriginShellIdx = Number(e.target.value);
+          highlightOrbit(selectedOriginShellIdx, true);
+          panel.innerHTML = renderSpectrumPanelContent(el);
+          bindSpectrumEvents(el);
+        };
+      }
+    }
+
     function buildCardContent(el) {
       const [row, col] = getGridPosition(el.z);
       const sh = getShells(el.z);
@@ -1630,6 +2141,9 @@
       const periodNum = row > 8 ? (row === 9 ? 6 : 7) : row;
       const valence = sh[sh.length - 1];
 
+      // Define camada de origem padrão como a camada de valência ao trocar de átomo
+      selectedOriginShellIdx = sh.length - 1;
+
       const state25 = STATES[getPhysicalState(el, 25, 1)][0];
       const stateSim = STATES[getPhysicalState(el, currentTemp, currentPressure)][0];
       const isCustomCond = currentTemp !== 25 || Math.abs(currentPressure - 1) > 0.001;
@@ -1638,6 +2152,8 @@
       const liquidRange = (el.meltingPoint != null && el.boilingPoint != null)
         ? `${formatNum(el.boilingPoint - el.meltingPoint, { d: 0 })} °C`
         : '—';
+
+      const condClass = getConductivityClass(el.conductivity);
 
       const propBox = (label, val, sub = '', wide = false) => `
         <div class="prop-box${wide ? ' wide' : ''}">
@@ -1724,6 +2240,7 @@
           <div class="card-tabs" role="tablist">
             <button class="tab-btn ${activeTab === 'overview' ? 'active' : ''}" data-tab="overview">Visão Geral</button>
             <button class="tab-btn ${activeTab === 'energy' ? 'active' : ''}" data-tab="energy">Camadas & Energia</button>
+            <button class="tab-btn ${activeTab === 'spectrum' ? 'active' : ''}" data-tab="spectrum">Espectro & Luz</button>
             <button class="tab-btn ${activeTab === 'physical' ? 'active' : ''}" data-tab="physical">Propriedades Físicas</button>
           </div>
 
@@ -1733,9 +2250,9 @@
               ${propBox('Classificação Periódica', isFBlock ? `Série dos ${CATEGORIES[el.category]}` : GROUP_NAMES[col], `Período ${periodNum} · Bloco ${block.toUpperCase()}`, true)}
               ${propBox('Estado Físico (25 °C)', state25, isCustomCond ? `A ${currentTemp} °C e ${formatPressure(currentPressure)}: ${stateSim}` : 'Condições ambientes (CNTP)')}
               ${propBox('Elétrons de Valência', `${valence} elétron(s)`, `Camada ${SHELL_INFO[sh.length - 1].letter} (n = ${sh.length})`)}
-              ${propBox('Estados de Oxidação', getOxidationTendency(el, col, valence), 'Nox mais comuns / tendência')}
-              ${propBox('Eletronegatividade', el.electronegativity == null ? 'Não definida' : `${formatNum(el.electronegativity, { d: 2 })} Pauling`, el.electronegativity >= 3 ? 'Alta afinidade eletrônica' : el.electronegativity != null && el.electronegativity < 1.2 ? 'Caráter fortemente eletropositivo' : 'Escala de Linus Pauling')}
-              ${propBox('Configuração Eletrônica', getConfigText(el.z) + (EXCEPTIONS[el.z] ? ' *' : ''), `Distribuição: ${sh.join(' - ')}`, true)}
+              ${propBox('Condutividade Elétrica', el.conductivity == null ? 'Não determinada' : `${formatScientific(el.conductivity)} S/m`, `<span style="color:${condClass.color};font-weight:600">${condClass.label}</span>`)}
+              ${propBox('Eletronegatividade', el.electronegativity == null ? 'Não definida' : `${formatNum(el.electronegativity, { d: 2 })} Pauling`, `1ª Ionização: ${formatNum(el.ie1, { d: 2 })} eV`)}
+              ${propBox('Configuração Eletrônica', getConfigText(el.z) + (EXCEPTIONS[el.z] ? ' *' : ''), `Distribuição: ${sh.join(' - ')} · Nox: ${getOxidationTendency(el, col, valence)}`, true)}
             </div>
           </div>
 
@@ -1755,7 +2272,12 @@
             ` : ''}
           </div>
 
-          <!-- ABA 3: PROPRIEDADES FÍSICAS -->
+          <!-- ABA 3: ESPECTRO DE ABSORÇÃO, LUZ & CRISTAL -->
+          <div class="tab-panel ${activeTab === 'spectrum' ? 'active' : ''}" id="panel-spectrum">
+            ${renderSpectrumPanelContent(el)}
+          </div>
+
+          <!-- ABA 4: PROPRIEDADES FÍSICAS -->
           <div class="tab-panel ${activeTab === 'physical' ? 'active' : ''}" id="panel-physical">
             <div class="prop-grid">
               ${propBox('Massa Atômica', `${formatNum(el.mass, { d: 4 })} u`, `Massa molar: ${formatNum(el.mass, { d: 2 })} g/mol`)}
@@ -1763,13 +2285,14 @@
               ${propBox('Ponto de Fusão', el.meltingPoint == null ? 'Sem dados' : `${formatNum(el.meltingPoint, { d: 0 })} °C`, toKelvin(el.meltingPoint))}
               ${propBox('Ponto de Ebulição', el.boilingPoint == null ? 'Sem dados' : `${formatNum(el.boilingPoint, { d: 0 })} °C`, toKelvin(el.boilingPoint))}
               ${propBox('Densidade (20 °C)', el.density == null ? 'Sem dados' : `${formatNum(el.density, { sig: true })} g/cm³`, el.density != null ? `${formatNum(el.density * 1000, { sig: true })} kg/m³` : 'Não determinada')}
-              ${propBox('Intervalo Fase Líquida', liquidRange, 'Diferença entre ebulição e fusão')}
+              ${propBox('Condutividade Elétrica', el.conductivity == null ? 'Sem dados' : `${formatScientific(el.conductivity)} S/m`, `${condClass.label} · Gap: ${el.bandGap} eV`)}
             </div>
           </div>
         </div>
       `;
 
       renderAtomAnimation($('#ab'), el);
+      bindSpectrumEvents(el);
 
       // Eventos das abas
       cardInner.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1863,19 +2386,6 @@
       if (e.key === 'ArrowLeft') navigateCard(-1);
       if (e.key === 'ArrowRight') navigateCard(1);
     });
-
-    // Suporte a gesto de deslizar (swipe) no cartão para navegar entre elementos
-    let touchStartX = 0;
-    card.addEventListener('touchstart', e => {
-      touchStartX = e.changedTouches[0].screenX;
-    }, { passive: true });
-
-    card.addEventListener('touchend', e => {
-      const diffX = e.changedTouches[0].screenX - touchStartX;
-      // if (Math.abs(diffX) > 55) {
-      //   navigateCard(diffX < 0 ? 1 : -1);
-      // }
-    }, { passive: true });
 
     window.addEventListener('resize', () => {
       if (isCardOpen) applyCardRect(getTargetCardRect());
